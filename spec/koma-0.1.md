@@ -527,7 +527,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | S6 | Ninguna imagen aparece en dos páginas, y ningún `href` en dos traducciones. | error |
 | S7 | Límites de las formas (tolerancia 0,001). En `rect`, `x + w ≤ 1`, y lo mismo en horizontal para elipses y polígonos. En vertical: fuera de `scrolled`, `y + h ≤ 1`; en `scrolled`, la forma empieza dentro de su página ancla y no pasa del final de la tira (§6.5.1). | error |
 | S8 | `source.from` apunta a otra traducción existente (no a sí misma), y las cadenas `from` no forman ciclos. | error |
-| S9 | Cada fichero de traducción tiene el mismo `id` y `lang` que su entrada en `translations`. | error |
+| S9 | Cada fichero de traducción tiene el mismo `id` y `lang` que su entrada en `translations`. Las etiquetas se comparan en forma canónica (§4.4): `es-la` y `es-419` son la misma; que no estén en forma canónica lo avisa S19. | error |
 | S10 | `contents`: `start` y `end` son páginas existentes, `start` no va después de `end`, las entradas están en orden de páginas y no se solapan. | error |
 | S11 | `unit.volume` solo aparece con `unit.type: "chapter"`, y `unit.season` solo con `unit.type: "episode"`. | error |
 | S12 | El orden de `pages` coincide con el orden natural de los nombres de imagen. | aviso |

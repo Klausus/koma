@@ -394,11 +394,11 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 ### Fase 1a: validador y pruebas (este repositorio)
 
 - [x] Validador de referencia `koma-validate` ([`validator/`](../validator/)): los dos esquemas + reglas S1–S23, sobre un `koma.json` suelto, una carpeta o un CBZ (con sus ficheros externos).
-- [x] Pruebas de conformidad ([`tests/conformance/`](../tests/conformance/)): 35 casos válidos e inválidos con el resultado esperado, más casos de CBZ construidos en memoria.
+- [x] Pruebas de conformidad ([`tests/conformance/`](../tests/conformance/)): 36 casos válidos e inválidos con el resultado esperado, más casos de CBZ construidos en memoria.
 - [x] Vectores de comportamiento ([`tests/vectors/`](../tests/vectors/)): alias e idiomas, rectángulos contenedores, posición en la tira.
 - [x] Tabla normativa de respaldo regional ([`spec/data/lang-fallback-0.1.json`](../spec/data/lang-fallback-0.1.json), de CLDR 49) y vectores de selección de traducción (28 casos).
 - [x] CI con GitHub Actions: en cada cambio, comprobación de tipos, conformidad, vectores, CBZ y ejemplos.
-- [ ] Corrección automática (`koma-validate --fix`): alias, mayúsculas, decimales.
+- [x] Corrección automática (`koma-validate --fix`): BOM, alias y mayúsculas de idioma, decimales. Edita solo los valores afectados (no reformatea), no escribe si introduciría errores nuevos y nunca modifica un CBZ: genera `<nombre>.fixed.cbz`.
 - [ ] Ejemplos con imágenes reales de cómics de licencia libre (CC).
 
 ### Fase 1b: librería `koma-js` (repositorio aparte)

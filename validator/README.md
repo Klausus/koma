@@ -29,7 +29,24 @@ node src/cli.ts --json mi-tomo.cbz
 | Opción | Efecto |
 |---|---|
 | `--manifest-only` | No exige las imágenes de página. Omite S5 (para imágenes), S13 y S15. Útil para ejemplos y pruebas que solo tienen JSON. |
-| `--json` | Salida en JSON: `[{ label, valid, issues: [{ rule, level, file, path, message }] }]`. |
+| `--fix` | Corrige lo mecánico: BOM, etiquetas de idioma (S19: alias y mayúsculas) y decimales de las coordenadas (S17). Ver abajo. |
+| `--dry-run` | Con `--fix`: muestra los cambios sin escribir nada. |
+| `--json` | Salida en JSON: `[{ label, valid, issues: [{ rule, level, file, path, message }] }]`, más `changes` y `written` con `--fix`. |
+
+### Corrección automática (`--fix`)
+
+```sh
+node src/cli.ts --fix --dry-run mi-tomo.cbz   # ver qué cambiaría
+node src/cli.ts --fix mi-tomo.cbz             # aplicarlo
+```
+
+- **Ediciones puntuales:** cambia solo los valores afectados. El resto del fichero (sangría, orden, líneas) queda igual, así que el diff es mínimo.
+- **Seguridad:**
+  - después de corregir vuelve a validar, y si la corrección introdujera algún error nuevo no escribe nada;
+  - una clave de idioma que chocaría con otra existente no se renombra: se avisa para corregirla a mano.
+- **Dónde escribe:**
+  - las carpetas y los ficheros externos junto al CBZ se corrigen en su sitio;
+  - un **CBZ nunca se modifica**: se genera `<nombre>.fixed.cbz`, con `koma.json` como primera entrada y las imágenes sin recomprimir.
 
 **Código de salida:**
 - `0`: sin errores (puede haber avisos);

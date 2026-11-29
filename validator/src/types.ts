@@ -32,4 +32,8 @@ export interface Package {
   /** Paquetes de traducción externos (`<nombre>.koma.<algo>.json`). */
   externalTranslations: { file: string; raw: Uint8Array }[];
   comicInfo?: string;
+  /** De dónde viene el paquete; lo usa --fix para escribir los cambios. */
+  origin?:
+    | { kind: 'dir'; dir: string }
+    | { kind: 'cbz'; path: string; entries: Record<string, Uint8Array>; manifestExternal: boolean };
 }

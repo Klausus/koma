@@ -43,6 +43,7 @@ export function openDirectory(dir: string, opts: OpenOptions = {}, manifestName 
     manifestOnly: !!opts.manifestOnly,
     externalTranslations: [],
     comicInfo: comicInfoName ? new TextDecoder().decode(read(comicInfoName)) : undefined,
+    origin: { kind: 'dir', dir },
   };
 }
 
@@ -80,6 +81,7 @@ export function openCbzBytes(
     manifestOnly: !!opts.manifestOnly,
     externalTranslations: sidecar.translations,
     comicInfo: comicInfoName ? new TextDecoder().decode(entries[comicInfoName]) : undefined,
+    origin: { kind: 'cbz', path: label, entries, manifestExternal: !!sidecar.manifest },
   };
 }
 

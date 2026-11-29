@@ -166,7 +166,7 @@ export function checkSemantics(input: SemanticInput): Issue[] {
   for (const t of input.translations) {
     const d = t.data;
     const level: Level = t.external ? 'warning' : 'error';
-    if (t.ref && (d.id !== t.ref.id || d.lang !== t.ref.lang))
+    if (t.ref && (d.id !== t.ref.id || canonicalLang(d.lang) !== canonicalLang(t.ref.lang)))
       add('S9', 'error', '', `El fichero declara id «${d.id}» y lang «${d.lang}», pero el manifiesto dice id «${t.ref.id}» y lang «${t.ref.lang}».`, t.file);
     for (const k of Object.keys(d.texts)) if (!textIds.has(k))
       add('S3', level, `/texts/${esc(k)}`, `«${k}» no es ninguna región de texto del manifiesto.`, t.file);

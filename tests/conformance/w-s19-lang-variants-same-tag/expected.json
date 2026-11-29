@@ -1,0 +1,8 @@
+{
+  "description": "El manifiesto dice es-la y el fichero ES-LA: para S9 son la misma etiqueta (forma canónica es-419); solo avisa S19.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S19"
+  ]
+}
