@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ComicInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Title>Episode 1: The Potion of Flight</Title>
+  <Series>Pepper&amp;Carrot</Series>
+  <Number>1</Number>
+  <Writer>David Revoy</Writer>
+  <Penciller>David Revoy</Penciller>
+  <Colorist>David Revoy</Colorist>
+  <Translator>Español: Juanjo Faico; Français: David Revoy; 日本語: guruguru</Translator>
+  <Web>https://www.peppercarrot.com</Web>
+  <LanguageISO>en</LanguageISO>
+  <Manga>No</Manga>
+  <Notes>Pepper&amp;Carrot, por David Revoy, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Ejemplo de Koma generado con tools/peppercarrot/build_example.py.</Notes>
+</ComicInfo>

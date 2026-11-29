@@ -12,6 +12,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Batería de conformidad (`tests/conformance/`) y vectores de comportamiento (`tests/vectors/`) para cualquier implementación.
 - Integración continua con GitHub Actions.
 - Ejemplo con imágenes reales `examples/peppercarrot-ep01` (Pepper&Carrot, CC BY 4.0) y su generador `tools/peppercarrot/build_example.py`.
+- Ejemplo de tira vertical `examples/peppercarrot-ep01-webtoon` (obra derivada), con desbordamiento real, y su generador `tools/peppercarrot/build_webtoon.py`.
 - `koma-validate --fix` (y `--dry-run`): corrige BOM, etiquetas de idioma (S19) y decimales (S17) con ediciones puntuales, sin reformatear. Un CBZ nunca se modifica: se genera `<nombre>.fixed.cbz`.
 
 ### Especificación

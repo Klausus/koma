@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "fr",
+  "lang": "fr",
+  "label": "Français",
+  "source": {
+    "type": "human",
+    "from": "en",
+    "by": "David Revoy"
+  },
+  "title": "Épisode 1 : Potion d'envol",
+  "texts": {
+    "p1-t1": "...et la dernière\ntouche.",
+    "p1-t2": "SHH",
+    "p1-t3": "SHH",
+    "p1-t4": "...mmm\nprobablement\npas assez.",
+    "p1-t5": "PLOP",
+    "p1-t6": "PLOP",
+    "p2-t1": "Ah...\nparfait !",
+    "p2-t2": "NON !\nN'y pense même\npas !",
+    "p2-t3": "SPLASH",
+    "p3-t1": "Satisfait ?"
+  }
+}

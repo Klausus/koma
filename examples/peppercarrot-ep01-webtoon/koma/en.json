@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "en",
+  "lang": "en",
+  "label": "English (original)",
+  "source": {
+    "type": "original"
+  },
+  "title": "Episode 1: The Potion of Flight",
+  "texts": {
+    "p1-t1": "...and the last\ntouch.",
+    "p1-t2": "SHH",
+    "p1-t3": "SHH",
+    "p1-t4": "...mmm\nprobably not\nstrong enough.",
+    "p1-t5": "PLOP",
+    "p1-t6": "PLOP",
+    "p2-t1": "ha...\nperfect.",
+    "p2-t2": "NO!\nDon't even think\nabout it.",
+    "p2-t3": "SPLASH",
+    "p3-t1": "Happy?!"
+  }
+}

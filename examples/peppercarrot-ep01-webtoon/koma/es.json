@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "es",
+  "lang": "es",
+  "label": "Español",
+  "source": {
+    "type": "human",
+    "from": "en",
+    "by": "Juanjo Faico"
+  },
+  "title": "Episodio 1: Poción de vuelo",
+  "texts": {
+    "p1-t1": "...y el toque\nfinal.",
+    "p1-t2": "SHH",
+    "p1-t3": "SHH",
+    "p1-t4": "...mmm\nquizás no sea\nsuficiente.",
+    "p1-t5": "PLOP",
+    "p1-t6": "PLOP",
+    "p2-t1": "...¡ah!\nPerfecto.",
+    "p2-t2": "¡NO!\nNi se te ocurra.",
+    "p2-t3": "SPLASH",
+    "p3-t1": "¿Contento?"
+  }
+}

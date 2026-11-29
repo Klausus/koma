@@ -30,6 +30,6 @@ Salvo que se indique lo contrario, toda contribución enviada a este repositorio
 
 - **`spec/data/lang-fallback-0.1.json`** se deriva de datos de [Unicode CLDR](https://cldr.unicode.org/) (versión 49), © Unicode, Inc., distribuidos con la [Unicode License v3](https://www.unicode.org/license.txt). Esa licencia es permisiva y compatible con MIT y Apache-2.0; al redistribuir ese fichero debe conservarse este aviso.
 
-- **`examples/peppercarrot-ep01/`** contiene páginas de *Pepper&Carrot*, de David Revoy, y textos de sus traductores, publicados con [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La atribución completa y los cambios realizados están en [`examples/peppercarrot-ep01/README.md`](examples/peppercarrot-ep01/README.md). Ese material **mantiene su licencia CC BY 4.0**; no se relicencia como MIT o Apache-2.0.
+- **`examples/peppercarrot-ep01/`** y **`examples/peppercarrot-ep01-webtoon/`** (obra derivada: las mismas páginas cortadas en tira vertical) contienen páginas de *Pepper&Carrot*, de David Revoy, y textos de sus traductores, publicados con [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La atribución completa y los cambios realizados están en el README de cada ejemplo. Ese material **mantiene su licencia CC BY 4.0**; no se relicencia como MIT o Apache-2.0.
 
 Los ejemplos solo incluyen contenido creado para este proyecto o con licencia libre. Si en algún momento se incorpora una obra de terceros, se indicará su licencia junto al ejemplo.
