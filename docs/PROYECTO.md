@@ -344,7 +344,8 @@ Klausus/koma  ← este repositorio: qué es un archivo Koma correcto
 Klausus/koma-js  ← librería TypeScript para aplicaciones
 ├─ lectura de CBZ en streaming, manifiesto y traducciones
 ├─ geometría, selección de traducción, desbordamiento de la tira
-└─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, carpeta de webtoon
+└─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, carpetas de imágenes
+   y CBZ/CBR sin koma.json (cómic/manga ltr o rtl, y webtoon)
         │
         ├────────────────────────┐
         ▼                        ▼
@@ -415,6 +416,7 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 - [ ] Divina → Koma (incluido lo que solo existe en el reproductor).
 - [ ] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`).
 - [ ] Mokuro → Koma (regiones de texto + texto japonés), si es viable.
+- [ ] Carpeta de imágenes, CBZ o CBR sin `koma.json`, de cómic o manga → Koma `paged`, eligiendo la dirección de lectura: izquierda a derecha (`ltr`) o derecha a izquierda (`rtl`). **El CBR es solo una entrada del importador**: se convierte a CBZ con `koma.json`, porque Koma exige `.cbz` (spec §2.1). Nunca se escribe un CBR con datos Koma, y los lectores Koma no tienen que saber abrir CBR. Para descomprimir RAR conviene una librería de licencia libre, como libarchive (BSD), en lugar de `unrar`, cuya licencia no es de código abierto. Páginas en orden natural de nombre, `width`/`height` leídos de las imágenes, `readingDirection` deducida de `ComicInfo.xml` si existe (`<Manga>YesAndRightToLeft</Manga>`), y dobles páginas detectadas por proporción (imagen más ancha que alta → `spread: true`).
 - [ ] Carpeta de imágenes de webtoon → Koma `scrolled`, con recorte de los tramos en el espacio entre viñetas.
 
 ### Fase 3: editor web (`koma-studio`)
