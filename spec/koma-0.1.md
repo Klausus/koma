@@ -409,13 +409,36 @@ Un lector **solo carga los ficheros de traducción que necesita**: el de la trad
 
 **Selección:**
 
-1. Si el usuario ya eligió una traducción para esta obra (`series.id`), y existe, se usa esa.
-2. Si no, para cada idioma preferido del usuario, en orden, se aplican primero los alias (§4.4.2) y después se busca por este orden:
-   1. **Coincidencia exacta** (`es-MX` = `es-MX`).
-   2. **Cadena de herencia regional**, según los *parent locales* de CLDR: `es-MX` → `es-419` → `es`, `es-US` → `es-419` → `es`, `en-AU` → `en-001` → `en`, `pt-AO` → `pt-PT` → `pt`. Sin datos CLDR, basta con quitar la región: `es-MX` → `es`.
-   3. **Mismo idioma con otra región.** Un usuario que pide `es` o `es-MX` y solo encuentra `es-ES` prefiere eso antes que otro idioma. Si hay varias candidatas, gana la primera de `translations`.
-3. Si en un mismo paso hay varias traducciones candidatas, gana la primera en el orden de `translations`.
-4. Si ninguna coincide con ningún idioma preferido, se usa la traducción `image` (o se muestran las imágenes tal cual, si no hay ninguna).
+La selección usa la tabla normativa [`spec/data/lang-fallback-0.1.json`](data/lang-fallback-0.1.json), derivada de Unicode CLDR 49. Todas las implementaciones **DEBEN** usar esa tabla tal cual, y no su propia copia de CLDR, para que todas elijan la misma traducción. Los casos de prueba están en [`tests/vectors/selection.json`](../tests/vectors/selection.json).
+
+*Definiciones:*
+
+- **Forma de comparación** de una etiqueta:
+  1. se pasa a su forma canónica (§4.4.1 y §4.4.2);
+  2. si la etiqueta resultante aparece en `scripts`, se sustituye por su valor. Así se hace explícita la escritura que implica: `zh-TW` → `zh-Hant-TW`, `zh` → `zh-Hans`.
+
+  Cuando se comparan etiquetas, siempre se comparan sus formas de comparación.
+- **Cadena de respaldo** de una etiqueta `T`: la lista que empieza en `T` y continúa así:
+  - si `T` aparece en `parents` con un valor, el siguiente es ese valor;
+  - si aparece con `null`, la cadena termina;
+  - si no aparece, el siguiente es `T` sin su última subetiqueta;
+  - la cadena termina tras la subetiqueta de idioma.
+
+  Ejemplos:
+  - `es-MX` → `es-419` → `es`;
+  - `en-DE` → `en-150` → `en-001` → `en`;
+  - `en-CA` → `en`;
+  - `pt-AO` → `pt-PT` → `pt`;
+  - `zh-Hant-MO` → `zh-Hant-HK` → `zh-Hant` (y termina: el chino tradicional no hereda del simplificado).
+
+*Algoritmo:*
+
+1. Si el usuario ya eligió una traducción para esta obra (`series.id`) y existe, se usa esa.
+2. Si no, **primera pasada**: para cada idioma preferido del usuario, en orden, con `P` su forma de comparación:
+   1. **Cadena de respaldo:** para cada etiqueta de la cadena de `P`, en orden, gana la primera traducción de `translations` cuya etiqueta sea igual.
+   2. **Mismo idioma y escritura, otra región:** gana la primera traducción con el mismo idioma que `P` y la misma escritura (o ninguna en ambas). Por ejemplo, un usuario que pide `es-MX` y solo encuentra `es-ES` prefiere eso antes que otro idioma.
+3. **Segunda pasada**, solo si la primera no eligió nada: para cada idioma preferido, en orden, gana la primera traducción con el mismo idioma aunque tenga **otra escritura** (`zh-Hant` ↔ `zh-Hans`). Va en una pasada aparte para respetar el orden del usuario: quien pide `zh-Hant, en` recibe inglés antes que chino simplificado.
+4. Si nada coincide, se usa la traducción `image`, o se muestran las imágenes tal cual si no hay ninguna.
 5. El lector **DEBERÍA** permitir cambiar de traducción en cualquier momento, mostrando `label`, `lang` y `source`.
 
 **Pintado:**

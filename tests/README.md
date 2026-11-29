@@ -39,8 +39,7 @@ Pares de entrada y resultado esperado para los comportamientos normativos:
 | `lang.json` | Forma canónica de etiquetas de idioma, alias y códigos sospechosos | §4.4.1, §4.4.2 |
 | `bbox.json` | Rectángulo contenedor, con y sin desbordamiento | §3.2, §6.5.1 |
 | `strip.json` | Posición vertical en la tira | §6.5.1 |
-
-Pendiente: los vectores de **selección de traducción** (§6.3). Antes hay que decidir qué datos de herencia regional usan todas las implementaciones (ver `docs/PROYECTO.md`, §14).
+| `selection.json` | Selección de traducción con la tabla `spec/data/lang-fallback-0.1.json` | §6.3 |
 
 ## Añadir un caso
 

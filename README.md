@@ -41,6 +41,7 @@ mi-tomo.cbz
 | [`validator/`](validator/) | Validador de referencia `koma-validate` (esquemas + reglas S1–S23 sobre CBZ, carpetas o `koma.json`) |
 | [`tests/`](tests/) | Batería de conformidad y vectores de comportamiento, comunes a todas las implementaciones |
 | [`spec/data/lang-aliases-0.1.json`](spec/data/lang-aliases-0.1.json) | Tabla normativa de alias de idioma (`es-LA` → `es-419`, `jp` → `ja`...) |
+| [`spec/data/lang-fallback-0.1.json`](spec/data/lang-fallback-0.1.json) | Tabla normativa de respaldo regional para elegir traducción (`es-MX` → `es-419` → `es`), de Unicode CLDR 49 |
 | [`examples/minimal/`](examples/minimal/koma.json) | Mínimo: una página con viñetas |
 | [`examples/chapter/`](examples/chapter/koma.json) | Capítulo suelto de una obra en curso |
 | [`examples/webtoon/`](examples/webtoon/koma.json) | Episodio de webtoon (manhwa) en tira vertical: tramos, episodio y temporada, coreano original + traducción |

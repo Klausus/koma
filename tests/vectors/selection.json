@@ -1,0 +1,792 @@
+{
+  "description": "Selección de traducción (spec §6.3) con la tabla spec/data/lang-fallback-0.1.json. 'translations' va en el orden del manifiesto; 'prefs' son los idiomas preferidos del usuario, en orden; 'remembered' es la traducción que el usuario eligió antes para la obra; 'expected' es el id elegido, o null si se muestran las imágenes tal cual.",
+  "cases": [
+    {
+      "description": "Español de México: cadena es-MX → es-419",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-MX"
+      ],
+      "expected": "es-419-faro"
+    },
+    {
+      "description": "Español de EE. UU. también hereda de es-419",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-US"
+      ],
+      "expected": "es-419-faro"
+    },
+    {
+      "description": "Alias es-LA → es-419",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-LA"
+      ],
+      "expected": "es-419-faro"
+    },
+    {
+      "description": "es-AR tras un idioma sin traducción",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "fr",
+        "es-AR"
+      ],
+      "expected": "es-419-faro"
+    },
+    {
+      "description": "es a secas: mismo idioma, otra región; gana la primera de la lista",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es"
+      ],
+      "expected": "es-ES-2005"
+    },
+    {
+      "description": "es-ES exacto: dos traducciones, gana la primera",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-ES"
+      ],
+      "expected": "es-ES-2005"
+    },
+    {
+      "description": "en-GB: cadena en-GB → en-001 → en sin coincidencia; mismo idioma",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "en-GB"
+      ],
+      "expected": "en-US-mt"
+    },
+    {
+      "description": "Ningún idioma coincide: traducción image",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "de",
+        "fr"
+      ],
+      "expected": "ja"
+    },
+    {
+      "description": "Traducción recordada para la obra",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-MX"
+      ],
+      "expected": "es-ES-1995",
+      "remembered": "es-ES-1995"
+    },
+    {
+      "description": "Traducción recordada que ya no existe: se ignora",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-MX"
+      ],
+      "expected": "es-419-faro",
+      "remembered": "borrada"
+    },
+    {
+      "description": "zh-TW exacto (forma de comparación zh-Hant-TW)",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-tw",
+          "lang": "zh-TW",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-TW"
+      ],
+      "expected": "zh-tw"
+    },
+    {
+      "description": "zh-HK: cadena zh-Hant-HK → zh-Hant (corta); misma escritura",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-tw",
+          "lang": "zh-TW",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-HK"
+      ],
+      "expected": "zh-tw"
+    },
+    {
+      "description": "zh-MO: cadena zh-Hant-MO → zh-Hant-HK → zh-Hant",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-tw",
+          "lang": "zh-TW",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-MO"
+      ],
+      "expected": "zh-tw"
+    },
+    {
+      "description": "zh-CN: cadena zh-Hans-CN → zh-Hans",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-tw",
+          "lang": "zh-TW",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-CN"
+      ],
+      "expected": "zh-hans"
+    },
+    {
+      "description": "zh a secas es simplificado",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-tw",
+          "lang": "zh-TW",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh"
+      ],
+      "expected": "zh-hans"
+    },
+    {
+      "description": "zh-Hant, en sin tradicional: el orden del usuario manda antes que cambiar de escritura",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "en",
+          "lang": "en",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-Hant",
+        "en"
+      ],
+      "expected": "en"
+    },
+    {
+      "description": "zh-Hant sin tradicional ni otro idioma: segunda pasada, otra escritura",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-hans",
+          "lang": "zh-Hans",
+          "lettering": "text"
+        },
+        {
+          "id": "en",
+          "lang": "en",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-Hant"
+      ],
+      "expected": "zh-hans"
+    },
+    {
+      "description": "zh-SG: forma zh-Hans-SG → zh-Hans, que coincide con una traducción etiquetada zh",
+      "translations": [
+        {
+          "id": "ko",
+          "lang": "ko",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-generic",
+          "lang": "zh",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-hant",
+          "lang": "zh-Hant",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-SG"
+      ],
+      "expected": "zh-generic"
+    },
+    {
+      "description": "zh-Hant-HK: cadena zh-Hant-HK → zh-Hant",
+      "translations": [
+        {
+          "id": "ko",
+          "lang": "ko",
+          "lettering": "image"
+        },
+        {
+          "id": "zh-generic",
+          "lang": "zh",
+          "lettering": "text"
+        },
+        {
+          "id": "zh-hant",
+          "lang": "zh-Hant",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "zh-Hant-HK"
+      ],
+      "expected": "zh-hant"
+    },
+    {
+      "description": "en-AU: cadena en-AU → en-001",
+      "translations": [
+        {
+          "id": "ko",
+          "lang": "ko",
+          "lettering": "image"
+        },
+        {
+          "id": "en-us",
+          "lang": "en-US",
+          "lettering": "text"
+        },
+        {
+          "id": "en-intl",
+          "lang": "en-001",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "en-AU"
+      ],
+      "expected": "en-intl"
+    },
+    {
+      "description": "en-DE: cadena en-DE → en-150 → en-001",
+      "translations": [
+        {
+          "id": "ko",
+          "lang": "ko",
+          "lettering": "image"
+        },
+        {
+          "id": "en-us",
+          "lang": "en-US",
+          "lettering": "text"
+        },
+        {
+          "id": "en-intl",
+          "lang": "en-001",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "en-DE"
+      ],
+      "expected": "en-intl"
+    },
+    {
+      "description": "en-CA: hereda directamente de en (no de en-001); mismo idioma, primera de la lista",
+      "translations": [
+        {
+          "id": "ko",
+          "lang": "ko",
+          "lettering": "image"
+        },
+        {
+          "id": "en-us",
+          "lang": "en-US",
+          "lettering": "text"
+        },
+        {
+          "id": "en-intl",
+          "lang": "en-001",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "en-CA"
+      ],
+      "expected": "en-us"
+    },
+    {
+      "description": "pt-AO: cadena pt-AO → pt-PT",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "pt-br",
+          "lang": "pt-BR",
+          "lettering": "text"
+        },
+        {
+          "id": "pt-pt",
+          "lang": "pt-PT",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "pt-AO"
+      ],
+      "expected": "pt-pt"
+    },
+    {
+      "description": "pt-MZ: cadena pt-MZ → pt-PT",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "pt-br",
+          "lang": "pt-BR",
+          "lettering": "text"
+        },
+        {
+          "id": "pt-pt",
+          "lang": "pt-PT",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "pt-MZ"
+      ],
+      "expected": "pt-pt"
+    },
+    {
+      "description": "pt a secas: mismo idioma, primera de la lista",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "pt-br",
+          "lang": "pt-BR",
+          "lettering": "text"
+        },
+        {
+          "id": "pt-pt",
+          "lang": "pt-PT",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "pt"
+      ],
+      "expected": "pt-br"
+    },
+    {
+      "description": "Alias jp → ja en las preferencias",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "jp"
+      ],
+      "expected": "ja"
+    },
+    {
+      "description": "Sin coincidencia ni traducción image: null (imágenes tal cual)",
+      "translations": [
+        {
+          "id": "es",
+          "lang": "es",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "fr"
+      ],
+      "expected": null
+    },
+    {
+      "description": "Mayúsculas en las preferencias: es-mx",
+      "translations": [
+        {
+          "id": "ja",
+          "lang": "ja",
+          "lettering": "image"
+        },
+        {
+          "id": "es-ES-2005",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-ES-1995",
+          "lang": "es-ES",
+          "lettering": "text"
+        },
+        {
+          "id": "es-419-faro",
+          "lang": "es-419",
+          "lettering": "text"
+        },
+        {
+          "id": "en-US-mt",
+          "lang": "en-US",
+          "lettering": "text"
+        }
+      ],
+      "prefs": [
+        "es-mx"
+      ],
+      "expected": "es-419-faro"
+    }
+  ]
+}

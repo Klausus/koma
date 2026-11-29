@@ -304,6 +304,7 @@ Todas tomadas el 2026-11-29.
 | D22 | Licencias: **CC BY 4.0** para el texto de la especificación y la documentación; **MIT o Apache-2.0** (a elección) para esquemas, datos, ejemplos y código. | El texto se puede traducir y adaptar citando la fuente. Lo que se incrusta en software se puede usar en cualquier proyecto, comercial o libre, incluido KOReader (AGPL) y proyectos GPLv2 (vía MIT). Apache-2.0 aporta además cesión de patentes. |
 | D23 | El repositorio está en la cuenta personal **`github.com/Klausus/koma`**, y los esquemas se sirven en `https://klausus.github.io/koma/schema/`. | Es lo más rápido de montar. Mover el proyecto a una organización más adelante reduce el riesgo de depender de una sola persona, aunque obligaría a cambiar los `$id` (aceptable mientras la versión sea 0.x). Se valoró un dominio propio (`koma.klausus.dev`) y se descartó para no añadir configuración. Convive con el sitio personal `klausus.github.io` (sin dominio propio): ese sitio no debe crear una ruta `/koma`. Si algún día recibe un dominio propio, GitHub redirigirá también `klausus.github.io/koma/...` a ese dominio. |
 | D24 | Varios repositorios. **`koma`** (este): especificación, esquemas, datos, ejemplos, pruebas de conformidad, vectores de comportamiento y **validador de referencia**. **`koma-js`**: librería TypeScript e importadores. **`koma-studio`**: editor. **`koma-reader`**: lector. **`koma-koplugin`**: plugin de KOReader. Todos con guion como separador. | El validador es la especificación hecha ejecutable: tiene que cambiar en el mismo PR que ella. Las aplicaciones tienen ciclos propios y no deben arrastrar a la especificación. Los vectores compartidos garantizan que TypeScript y Lua se comporten igual sin compartir código. |
+| D25 | La selección de traducción usa una **tabla normativa propia** (`spec/data/lang-fallback-0.1.json`), generada a partir de Unicode CLDR 49: los *parent locales* completos más las escrituras implícitas del chino (`zh-TW` → `zh-Hant-TW`, `zh` → `zh-Hans`). El algoritmo tiene dos pasadas: primero cadena de respaldo y mismo idioma y escritura; después, solo si nada coincide, mismo idioma con otra escritura. | El plugin de KOReader no puede incluir CLDR entero, y sin datos comunes cada implementación elegiría distinto. Fijar la tabla y la versión de CLDR hace la selección reproducible y comprobable con vectores. La segunda pasada respeta el orden del usuario: quien pide `zh-Hant, en` recibe inglés antes que chino simplificado. Datos de CLDR verificados que contradicen la intuición: `en-CA` no hereda de `en-001`; `zh-Hant` no hereda de `zh`. |
 
 ---
 
@@ -395,7 +396,7 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 - [x] Validador de referencia `koma-validate` ([`validator/`](../validator/)): los dos esquemas + reglas S1–S23, sobre un `koma.json` suelto, una carpeta o un CBZ (con sus ficheros externos).
 - [x] Pruebas de conformidad ([`tests/conformance/`](../tests/conformance/)): 35 casos válidos e inválidos con el resultado esperado, más casos de CBZ construidos en memoria.
 - [x] Vectores de comportamiento ([`tests/vectors/`](../tests/vectors/)): alias e idiomas, rectángulos contenedores, posición en la tira.
-- [ ] Vectores de selección de traducción: pendientes de decidir los datos de herencia regional ([§14, "Preguntas abiertas"](#14-preguntas-abiertas)).
+- [x] Tabla normativa de respaldo regional ([`spec/data/lang-fallback-0.1.json`](../spec/data/lang-fallback-0.1.json), de CLDR 49) y vectores de selección de traducción (28 casos).
 - [x] CI con GitHub Actions: en cada cambio, comprobación de tipos, conformidad, vectores, CBZ y ejemplos.
 - [ ] Corrección automática (`koma-validate --fix`): alias, mayúsculas, decimales.
 - [ ] Ejemplos con imágenes reales de cómics de licencia libre (CC).
@@ -468,7 +469,6 @@ Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras
 5. **Regiones que solo usa una traducción.** En 0.1 el manifiesto contiene la unión de todas. ¿Basta?
 6. **KOReader:** comprobar su parser JSON nativo, su zoom de viñeta actual y el rendimiento real en un Kobo o PocketBook.
 7. **Traducciones de la portada y otros textos fuera de `texts`** (título en la portada rotulada, créditos...). ¿Basta con tratarlos como regiones `sign` o `caption`?
-8. **Datos de herencia regional para elegir traducción** (spec §6.3). La especificación cita los *parent locales* de CLDR, pero el plugin de KOReader no puede incluir CLDR entero, y sin datos comunes las implementaciones elegirían distinto. Propuesta: una tabla mínima normativa en `spec/data/` (por ejemplo `es-MX` → `es-419` → `es`), con sus vectores de selección.
 
 ---
 

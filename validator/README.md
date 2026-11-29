@@ -54,6 +54,7 @@ if (!result.valid) console.log(result.issues);
 También exporta las funciones de referencia que usan las reglas, que pasan los vectores de [`tests/vectors`](../tests/vectors):
 
 - `canonicalLang` y `suspiciousLang`;
+- `comparisonForm`, `fallbackChain` y `selectTranslation` (selección de traducción, spec §6.3);
 - `bbox`;
 - `stripLayout` y `stripY`.
 

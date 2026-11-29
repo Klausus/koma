@@ -12,6 +12,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Batería de conformidad (`tests/conformance/`) y vectores de comportamiento (`tests/vectors/`) para cualquier implementación.
 - Integración continua con GitHub Actions.
 
+### Especificación
+
+- Selección de traducción (§6.3) precisada: tabla normativa de respaldo regional `spec/data/lang-fallback-0.1.json` (de Unicode CLDR 49), forma de comparación con la escritura implícita (`zh-TW` → `zh-Hant-TW`) y algoritmo en dos pasadas. Vectores en `tests/vectors/selection.json`.
+
 ### 0.1 (borrador inicial): 2026-11-29
 
 Primera versión del perfil core.

@@ -28,4 +28,6 @@ Salvo que se indique lo contrario, toda contribución enviada a este repositorio
 
 ## Material de terceros
 
+- **`spec/data/lang-fallback-0.1.json`** se deriva de datos de [Unicode CLDR](https://cldr.unicode.org/) (versión 49), © Unicode, Inc., distribuidos con la [Unicode License v3](https://www.unicode.org/license.txt). Esa licencia es permisiva y compatible con MIT y Apache-2.0; al redistribuir ese fichero debe conservarse este aviso.
+
 Los ejemplos solo incluyen contenido creado para este proyecto o con licencia libre. Si en algún momento se incorpora una obra de terceros, se indicará su licencia junto al ejemplo.
