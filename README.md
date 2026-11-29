@@ -44,6 +44,7 @@ mi-tomo.cbz
 | [`spec/data/lang-fallback-0.1.json`](spec/data/lang-fallback-0.1.json) | Tabla normativa de respaldo regional para elegir traducción (`es-MX` → `es-419` → `es`), de Unicode CLDR 49 |
 | [`examples/minimal/`](examples/minimal/koma.json) | Mínimo: una página con viñetas |
 | [`examples/chapter/`](examples/chapter/koma.json) | Capítulo suelto de una obra en curso |
+| [`examples/peppercarrot-ep01/`](examples/peppercarrot-ep01/) | **Con imágenes reales**: episodio 1 de *Pepper&Carrot* (David Revoy, CC BY 4.0), con bocadillos y onomatopeyas sacados de los SVG del proyecto, el inglés rotulado en la imagen y español, francés y japonés como traducciones. Se genera con [`tools/peppercarrot/`](tools/peppercarrot/build_example.py) |
 | [`examples/webtoon/`](examples/webtoon/koma.json) | Episodio de webtoon (manhwa) en tira vertical: tramos, episodio y temporada, coreano original + traducción |
 | [`examples/manga-rtl/`](examples/manga-rtl/koma.json) | Tomo 3 de un manga de derecha a izquierda: índice de capítulos, viñetas rect/elipse/polígono, doble página, japonés original rotulado + dos ediciones `es-ES` (1995 y 2005) + fansub `es-419` + inglés automático |
 

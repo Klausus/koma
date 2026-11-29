@@ -17,7 +17,7 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "examples": "node src/cli.ts --manifest-only ../examples/minimal ../examples/chapter ../examples/manga-rtl ../examples/webtoon"
+    "examples": "node src/cli.ts --manifest-only ../examples/minimal ../examples/chapter ../examples/manga-rtl ../examples/webtoon && node src/cli.ts ../examples/peppercarrot-ep01"
   },
   "dependencies": {
     "ajv": "^8.20.0",

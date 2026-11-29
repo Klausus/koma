@@ -227,7 +227,7 @@ export function checkSemantics(input: SemanticInput): Issue[] {
 
   // S18: coherencia con ComicInfo.xml
   if (input.comicInfo) {
-    const tag = (name: string) => input.comicInfo!.match(new RegExp(`<${name}>\\s*([^<]*?)\\s*</${name}>`, 'i'))?.[1];
+    const tag = (name: string) => xmlText(input.comicInfo!.match(new RegExp(`<${name}>\\s*([^<]*?)\\s*</${name}>`, 'i'))?.[1]);
     const manga = tag('Manga');
     const rd = m.metadata?.readingDirection;
     if (manga === 'YesAndRightToLeft' && rd === 'ltr')
@@ -248,5 +248,10 @@ export function checkSemantics(input: SemanticInput): Issue[] {
 }
 
 const round = (v: number) => Math.round(v * 1e4) / 1e4;
+/** Texto de un elemento XML con las entidades resueltas (`Pepper&amp;Carrot` → `Pepper&Carrot`). */
+const xmlText = (s: string | undefined) =>
+  s?.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e: string) =>
+    e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
+      : ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" } as Record<string, string>)[e.toLowerCase()]);
 /** Escapa una clave para un puntero JSON (RFC 6901). */
 const esc = (k: string) => k.replace(/~/g, '~0').replace(/\//g, '~1');

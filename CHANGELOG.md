@@ -11,11 +11,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Validador de referencia `koma-validate` (`validator/`): esquemas + reglas S1–S23 sobre CBZ, carpetas o `koma.json`, con manifiesto y traducciones externos.
 - Batería de conformidad (`tests/conformance/`) y vectores de comportamiento (`tests/vectors/`) para cualquier implementación.
 - Integración continua con GitHub Actions.
+- Ejemplo con imágenes reales `examples/peppercarrot-ep01` (Pepper&Carrot, CC BY 4.0) y su generador `tools/peppercarrot/build_example.py`.
 - `koma-validate --fix` (y `--dry-run`): corrige BOM, etiquetas de idioma (S19) y decimales (S17) con ediciones puntuales, sin reformatear. Un CBZ nunca se modifica: se genera `<nombre>.fixed.cbz`.
 
 ### Especificación
 
 - Selección de traducción (§6.3) precisada: tabla normativa de respaldo regional `spec/data/lang-fallback-0.1.json` (de Unicode CLDR 49), forma de comparación con la escritura implícita (`zh-TW` → `zh-Hant-TW`) y algoritmo en dos pasadas. Vectores en `tests/vectors/selection.json`.
+- S18 resuelve las entidades XML de `ComicInfo.xml` (`Pepper&amp;Carrot`) antes de comparar.
 - S9 compara las etiquetas de idioma en forma canónica: `es-la` en el manifiesto y `es-LA` en el fichero ya no son un error (solo el aviso S19).
 
 ### 0.1 (borrador inicial): 2026-11-29

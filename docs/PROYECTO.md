@@ -399,7 +399,9 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 - [x] Tabla normativa de respaldo regional ([`spec/data/lang-fallback-0.1.json`](../spec/data/lang-fallback-0.1.json), de CLDR 49) y vectores de selección de traducción (28 casos).
 - [x] CI con GitHub Actions: en cada cambio, comprobación de tipos, conformidad, vectores, CBZ y ejemplos.
 - [x] Corrección automática (`koma-validate --fix`): BOM, alias y mayúsculas de idioma, decimales. Edita solo los valores afectados (no reformatea), no escribe si introduciría errores nuevos y nunca modifica un CBZ: genera `<nombre>.fixed.cbz`.
-- [ ] Ejemplos con imágenes reales de cómics de licencia libre (CC).
+- [x] Ejemplo con imágenes reales: *Pepper&Carrot*, episodio 1 (CC BY 4.0), generado con [`tools/peppercarrot/`](../tools/peppercarrot/build_example.py). Se valida como carpeta y como CBZ.
+- [ ] Webtoon derivado de Pepper&Carrot (tira vertical), permitido por CC BY.
+- [ ] Manga con imágenes reales. *Black Jack ni Yoroshiku* queda descartado: las condiciones de uso del autor ya no se pueden consultar, porque su web ha desaparecido. *Ubunchu!* no tiene licencia verificable (la página oficial da 404 y las fuentes dicen CC BY-NC o CC BY-SA): solo se usaría con un script de descarga local, sin incluirlo en el repositorio, cuando haya una fuente estable.
 
 ### Fase 1b: librería `koma-js` (repositorio aparte)
 
