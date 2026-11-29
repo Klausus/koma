@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://klausus.github.io/koma/schema/koma-0.1.schema.json",
+  "$comment": "SPDX-License-Identifier: MIT OR Apache-2.0. Repositorio: https://github.com/Klausus/koma",
+  "title": "Koma manifest 0.1 (core)",
+  "description": "Manifiesto Koma (koma.json): estructura de la publicación, páginas, viñetas, regiones de texto y lista de traducciones. Los textos están en ficheros de traducción aparte (koma-translation-0.1.schema.json). Las reglas que JSON Schema no puede expresar están en spec/koma-0.1.md, sección 'Reglas semánticas'.",
+  "type": "object",
+  "required": ["koma", "pages"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "koma": { "$ref": "#/$defs/version" },
+    "id": {
+      "description": "Identificador estable de la publicación (URN, URI, ISBN...). Recomendado.",
+      "type": "string",
+      "minLength": 1
+    },
+    "extensions": {
+      "description": "Extensiones que usa este archivo. En 0.1 no hay extensiones oficiales; solo se admiten las privadas (x-).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/extensionName" }
+    },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "contents": {
+      "description": "Índice: capítulos y otras secciones, en orden, como rangos de páginas.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/contentsEntry" }
+    },
+    "translations": {
+      "description": "Traducciones disponibles, en orden de preferencia dentro de cada idioma.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/translationRef" }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/page" }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "if": {
+    "required": ["metadata"],
+    "properties": { "metadata": { "type": "object", "required": ["layout"], "properties": { "layout": { "const": "scrolled" } } } }
+  },
+  "else": {
+    "description": "Fuera de layout scrolled no hay desbordamiento: las coordenadas verticales tampoco pasan de 1.",
+    "properties": { "pages": { "type": "array", "items": { "$ref": "#/$defs/pagedBounds" } } }
+  },
+
+  "$defs": {
+    "version": {
+      "description": "Versión de la especificación: MAYOR.MENOR.",
+      "type": "string",
+      "pattern": "^0\\.1$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "maxLength": 64
+    },
+    "lang": {
+      "description": "Etiqueta de idioma BCP 47 (ja, es-ES, es-419, en-GB, pt-BR, zh-Hant...).",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "extensionName": {
+      "type": "string",
+      "pattern": "^x-[a-z0-9][a-z0-9.-]*$"
+    },
+    "openToken": {
+      "description": "Valor propio de un vocabulario abierto.",
+      "type": "string",
+      "pattern": "^x-[a-z0-9][a-z0-9-]*$"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "partialDate": {
+      "description": "AAAA, AAAA-MM o AAAA-MM-DD.",
+      "type": "string",
+      "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
+    },
+    "coordY": {
+      "description": "Coordenada vertical normalizada por la altura de la imagen de la página. Con layout scrolled puede pasar de 1 para desbordar hacia los tramos siguientes de la tira (spec §6.5.1).",
+      "type": "number",
+      "minimum": 0
+    },
+    "pagedBounds": {
+      "description": "Comprobación adicional fuera de layout scrolled: todas las coordenadas verticales <= 1.",
+      "type": "object",
+      "properties": {
+        "panels": { "type": "array", "items": { "type": "object", "properties": { "shape": { "$ref": "#/$defs/shapeYBounded" } } } },
+        "texts": { "type": "array", "items": { "type": "object", "properties": { "shape": { "$ref": "#/$defs/shapeYBounded" } } } }
+      }
+    },
+    "shapeYBounded": {
+      "type": "object",
+      "properties": {
+        "y": { "type": "number", "maximum": 1 },
+        "h": { "type": "number", "maximum": 1 },
+        "cy": { "type": "number", "maximum": 1 },
+        "ry": { "type": "number", "maximum": 1 },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [true, { "type": "number", "maximum": 1 }],
+            "minItems": 2,
+            "items": false
+          }
+        }
+      }
+    },
+    "coord": {
+      "description": "Coordenada normalizada: 0 = borde izquierdo/superior, 1 = borde derecho/inferior de la imagen de la página.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "localizedText": {
+      "description": "Mapa idioma -> texto.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/lang" },
+      "additionalProperties": { "type": "string" }
+    },
+    "path": {
+      "description": "Ruta relativa dentro del archivo: separador '/', sin '/' inicial, sin segmentos '.' ni '..', sin '\\', sin esquema URL.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z][A-Za-z0-9+.-]*:)(?!.*(^|/)\\.{1,2}(/|$))(?!.*\\\\)[^\\u0000-\\u001F]+$"
+    },
+    "number": {
+      "description": "Número editorial como texto: \"3\", \"12.5\", \"0\", \"Extra\".",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Título de esta publicación concreta (tomo o capítulo), si lo tiene.",
+          "$ref": "#/$defs/localizedText"
+        },
+        "series": { "$ref": "#/$defs/series" },
+        "unit": { "$ref": "#/$defs/unit" },
+        "readingDirection": {
+          "description": "Sentido de paso de página y de emparejado de dobles páginas. No altera el orden de viñetas, que es siempre explícito.",
+          "enum": ["ltr", "rtl"],
+          "default": "ltr"
+        },
+        "layout": {
+          "description": "paged = páginas sueltas; scrolled = tira vertical continua (webtoon): las páginas son tramos consecutivos de la tira y se muestran pegados.",
+          "enum": ["paged", "scrolled"],
+          "default": "paged"
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "series": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Identificador estable de la obra, igual en todos sus tomos y capítulos.",
+          "type": "string",
+          "minLength": 1
+        },
+        "title": { "$ref": "#/$defs/localizedText" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "unit": {
+      "description": "Qué es este archivo dentro de la obra.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "anyOf": [
+            { "enum": ["volume", "chapter", "issue", "episode", "season", "oneshot", "special"] },
+            { "$ref": "#/$defs/openToken" }
+          ]
+        },
+        "number": { "$ref": "#/$defs/number" },
+        "volume": {
+          "description": "Solo para type = chapter: tomo al que pertenece, si se conoce.",
+          "$ref": "#/$defs/number"
+        },
+        "season": {
+          "description": "Solo para type = episode: temporada a la que pertenece (webtoon), si la hay.",
+          "$ref": "#/$defs/number"
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "contentsEntry": {
+      "type": "object",
+      "required": ["id", "type", "start", "end"],
+      "properties": {
+        "id": {
+          "description": "Estable entre archivos: el mismo capítulo tiene el mismo id en su CBZ suelto y en el tomo.",
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "anyOf": [
+            { "enum": ["cover", "chapter", "episode", "extra", "preface", "afterword", "credits", "toc", "preview", "ad", "other"] },
+            { "$ref": "#/$defs/openToken" }
+          ]
+        },
+        "number": { "$ref": "#/$defs/number" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "start": { "description": "id de la primera página (incluida).", "$ref": "#/$defs/id" },
+        "end": { "description": "id de la última página (incluida).", "$ref": "#/$defs/id" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "translationRef": {
+      "description": "Entrada del índice de traducciones. Los textos y la procedencia completa están en el fichero de traducción (href).",
+      "type": "object",
+      "required": ["id", "lang", "lettering"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "lang": { "$ref": "#/$defs/lang" },
+        "lettering": {
+          "description": "image = esta traducción es la que está rotulada en las imágenes de página; text = el lector debe pintar sus textos.",
+          "enum": ["image", "text"]
+        },
+        "label": {
+          "description": "Nombre para el selector de traducciones: \"Editorial X (2005)\", \"Fansub Y\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "href": {
+          "description": "Fichero de traducción dentro del archivo.",
+          "$ref": "#/$defs/path"
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false,
+      "if": { "properties": { "lettering": { "const": "text" } } },
+      "then": {
+        "properties": { "href": true },
+        "required": ["href"]
+      }
+    },
+
+    "page": {
+      "type": "object",
+      "required": ["id", "image", "width", "height"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "image": { "$ref": "#/$defs/path" },
+        "width": {
+          "description": "Ancho en píxeles de la imagen original. Informativo: sirve para conocer la proporción antes de decodificar.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": { "type": "integer", "minimum": 1 },
+        "side": {
+          "description": "Posición forzada en modo doble página.",
+          "enum": ["left", "right", "center"]
+        },
+        "spread": {
+          "description": "true si la imagen contiene ya dos páginas enfrentadas.",
+          "type": "boolean",
+          "default": false
+        },
+        "panels": {
+          "description": "Viñetas en orden de lectura.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/panel" }
+        },
+        "texts": {
+          "description": "Regiones de texto en orden de lectura de la página. Su contenido está en los ficheros de traducción.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" }
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "panel": {
+      "type": "object",
+      "required": ["id", "shape"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "shape": { "$ref": "#/$defs/shape" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "text": {
+      "type": "object",
+      "required": ["id", "shape", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "panel": {
+          "description": "id de la viñeta (de la misma página) a la que pertenece.",
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "description": "Tipo semántico. Vocabulario abierto: valores propios con prefijo x-.",
+          "anyOf": [
+            { "enum": ["speech", "thought", "shout", "whisper", "caption", "narration", "sfx", "sign", "other"] },
+            { "$ref": "#/$defs/openToken" }
+          ]
+        },
+        "shape": { "$ref": "#/$defs/shape" },
+        "rotation": {
+          "description": "Giro del texto en grados, sentido horario.",
+          "type": "number",
+          "exclusiveMinimum": -360,
+          "exclusiveMaximum": 360,
+          "default": 0
+        },
+        "style": { "$ref": "#/$defs/textStyle" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "textStyle": {
+      "description": "Pistas para pintar texto cuando lettering = text. No es CSS: el lector decide tipografía y ajuste.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "Relleno de la forma para tapar el rotulado original.",
+          "$ref": "#/$defs/color"
+        },
+        "color": { "$ref": "#/$defs/color" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+
+    "shape": {
+      "oneOf": [
+        { "$ref": "#/$defs/rect" },
+        { "$ref": "#/$defs/ellipse" },
+        { "$ref": "#/$defs/polygon" }
+      ]
+    },
+    "rect": {
+      "type": "object",
+      "required": ["type", "x", "y", "w", "h"],
+      "properties": {
+        "type": { "const": "rect" },
+        "x": { "$ref": "#/$defs/coord" },
+        "y": { "$ref": "#/$defs/coordY" },
+        "w": { "$ref": "#/$defs/coord", "type": "number", "exclusiveMinimum": 0 },
+        "h": { "$ref": "#/$defs/coordY", "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "ellipse": {
+      "type": "object",
+      "required": ["type", "cx", "cy", "rx", "ry"],
+      "properties": {
+        "type": { "const": "ellipse" },
+        "cx": { "$ref": "#/$defs/coord" },
+        "cy": { "$ref": "#/$defs/coordY" },
+        "rx": { "$ref": "#/$defs/coord", "type": "number", "exclusiveMinimum": 0 },
+        "ry": { "$ref": "#/$defs/coordY", "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "polygon": {
+      "type": "object",
+      "required": ["type", "points"],
+      "properties": {
+        "type": { "const": "polygon" },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "prefixItems": [{ "$ref": "#/$defs/coord" }, { "$ref": "#/$defs/coordY" }],
+            "items": false,
+            "minItems": 2
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

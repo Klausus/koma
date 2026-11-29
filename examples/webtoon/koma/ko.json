@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "ko",
+  "lang": "ko",
+  "label": "한국어 (원작)",
+  "source": { "type": "original" },
+  "texts": {
+    "s1-t1": "그날 밤, 옥상에는 아무도 없었다.",
+    "s1-t2": "여기 누구 있어요?",
+    "s1-t3": "쾅",
+    "s2-t1": "…설마.",
+    "s2-t2": "기다려!"
+  }
+}

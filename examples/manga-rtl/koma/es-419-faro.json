@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "es-419-faro",
+  "lang": "es-419",
+  "label": "Fansub Faro (Latinoamérica)",
+  "source": {
+    "type": "human",
+    "from": "ja",
+    "by": "Fansub Faro",
+    "date": "2026-11-29"
+  },
+  "contents": {
+    "ch-012": "La tormenta",
+    "ch-013": "La luz"
+  },
+  "texts": {
+    "p1-t1": "Esa noche, la luz del faro se apagó.",
+    "p1-t2": "¿Hay alguien ahí?",
+    "p1-t3": "FUUUM",
+    "p1-t4": "…Tengo que ir.",
+    "p2-t1": "¡Espérame!",
+    "p2-t2": "No pasar",
+    "p34-t1": "El faro todavía estaba ahí."
+  }
+}

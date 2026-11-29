@@ -1,0 +1,81 @@
+{
+  "$schema": "../../schema/koma-0.1.schema.json",
+  "koma": "0.1",
+  "id": "urn:uuid:5f1c9b2e-8a47-4d3c-b6e0-7a2d9c4e1f58",
+  "metadata": {
+    "series": {
+      "id": "urn:uuid:0d7e3a91-4c2b-4f86-a1d5-6b9e2f0c8a17",
+      "title": { "ko": "달빛 배달부", "es": "El repartidor de la luz de luna" }
+    },
+    "unit": { "type": "episode", "number": "27", "season": "2" },
+    "title": { "ko": "옥상에서", "es": "En la azotea" },
+    "readingDirection": "ltr",
+    "layout": "scrolled"
+  },
+  "translations": [
+    { "id": "ko", "lang": "ko", "lettering": "image", "label": "한국어 (원작)", "href": "koma/ko.json" },
+    { "id": "es-ES-fan", "lang": "es-ES", "lettering": "text", "label": "Scan Luna (España)", "href": "koma/es-ES-fan.json" }
+  ],
+  "pages": [
+    {
+      "id": "s1",
+      "image": "001.jpg",
+      "width": 800,
+      "height": 3200,
+      "panels": [
+        { "id": "s1-a", "shape": { "type": "rect", "x": 0.05, "y": 0.02, "w": 0.90, "h": 0.28 } },
+        { "id": "s1-b", "shape": { "type": "rect", "x": 0.10, "y": 0.40, "w": 0.80, "h": 0.22 } },
+        { "id": "s1-c", "shape": { "type": "rect", "x": 0.05, "y": 0.80, "w": 0.90, "h": 0.35 } }
+      ],
+      "texts": [
+        {
+          "id": "s1-t1",
+          "panel": "s1-a",
+          "kind": "narration",
+          "shape": { "type": "rect", "x": 0.10, "y": 0.04, "w": 0.50, "h": 0.04 },
+          "style": { "background": "#1B1F3B", "color": "#FFFFFF" }
+        },
+        {
+          "id": "s1-t2",
+          "panel": "s1-b",
+          "kind": "speech",
+          "shape": { "type": "ellipse", "cx": 0.70, "cy": 0.44, "rx": 0.18, "ry": 0.03 }
+        },
+        {
+          "id": "s1-t3",
+          "kind": "sfx",
+          "shape": { "type": "polygon", "points": [[0.20, 0.66], [0.55, 0.65], [0.57, 0.71], [0.22, 0.72]] },
+          "rotation": -5,
+          "style": { "background": "#FFFFFF", "color": "#C0392B" }
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "image": "002.jpg",
+      "width": 800,
+      "height": 3200,
+      "panels": [
+        { "id": "s2-a", "shape": { "type": "rect", "x": 0.00, "y": 0.20, "w": 1.00, "h": 0.30 } },
+        {
+          "id": "s2-b",
+          "shape": { "type": "polygon", "points": [[0.05, 0.55], [0.95, 0.52], [0.95, 0.90], [0.05, 0.95]] }
+        }
+      ],
+      "texts": [
+        {
+          "id": "s2-t1",
+          "panel": "s2-a",
+          "kind": "thought",
+          "shape": { "type": "ellipse", "cx": 0.30, "cy": 0.25, "rx": 0.22, "ry": 0.03 }
+        },
+        {
+          "id": "s2-t2",
+          "panel": "s2-b",
+          "kind": "shout",
+          "shape": { "type": "polygon", "points": [[0.40, 0.58], [0.90, 0.57], [0.88, 0.66], [0.42, 0.67]] }
+        }
+      ]
+    }
+  ]
+}

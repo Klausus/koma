@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "en-US-mt",
+  "lang": "en-US",
+  "label": "English (machine translation)",
+  "source": {
+    "type": "machine",
+    "from": "es-ES-2005",
+    "tool": "example-mt/1.0",
+    "date": "2026-11-29"
+  },
+  "seriesTitle": "The Night Lighthouse",
+  "contents": {
+    "ch-012": "The Storm",
+    "ch-013": "The Light"
+  },
+  "texts": {
+    "p1-t1": "That night, the lighthouse light went out.",
+    "p1-t2": "Is anyone there?",
+    "p1-t3": "VROOOM",
+    "p1-t4": "...I have to go.",
+    "p2-t1": "Wait!",
+    "p2-t2": "No entry",
+    "p34-t1": "The lighthouse was still there."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "koma": "0.1",
+  "description": "Alias de etiquetas de idioma (spec/koma-0.1.md §4.4.2). Datos normativos: lectores, validadores, editores e importadores DEBEN usar esta tabla tal cual. La comparación es sin distinguir mayúsculas. 'tags' compara la etiqueta completa tras aplicar 'primary'; 'primary' sustituye solo la primera subetiqueta (idioma); 'suspicious' solo se aplica a la etiqueta exacta, sin región (br sí, br-FR no). Las mayúsculas (pt-br -> pt-BR) no son alias: es la forma canónica de §4.4.1.",
+  "tags": {
+    "es-LA": {
+      "canonical": "es-419",
+      "reason": "LA es Laos (ISO 3166). Se usa por error para 'Latinoamérica'."
+    },
+    "en-UK": {
+      "canonical": "en-GB",
+      "reason": "UK no es un código de país asignado en ISO 3166; el Reino Unido es GB."
+    }
+  },
+  "primary": {
+    "jp": {
+      "canonical": "ja",
+      "reason": "jp no es un código de idioma; japonés es ja (JP es el país)."
+    },
+    "cn": {
+      "canonical": "zh",
+      "reason": "cn no es un código de idioma; chino es zh (CN es el país)."
+    },
+    "ua": {
+      "canonical": "uk",
+      "reason": "ua no es un código de idioma; ucraniano es uk (UA es el país)."
+    },
+    "vn": {
+      "canonical": "vi",
+      "reason": "vn no es un código de idioma; vietnamita es vi (VN es el país)."
+    },
+    "gr": {
+      "canonical": "el",
+      "reason": "gr no es un código de idioma; griego es el (GR es el país)."
+    },
+    "dk": {
+      "canonical": "da",
+      "reason": "dk no es un código de idioma; danés es da (DK es el país)."
+    },
+    "cz": {
+      "canonical": "cs",
+      "reason": "cz no es un código de idioma; checo es cs (CZ es el país)."
+    }
+  },
+  "suspicious": {
+    "kr": "Es un código válido (kanuri), pero suele usarse por error para coreano (ko). Solo aviso, no alias.",
+    "se": "Es un código válido (sami septentrional), pero suele usarse por error para sueco (sv). Solo aviso, no alias.",
+    "br": "Es un código válido (bretón), pero suele usarse por error para portugués de Brasil (pt-BR). Solo aviso, no alias."
+  }
+}

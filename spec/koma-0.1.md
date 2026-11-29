@@ -1,0 +1,618 @@
+# Koma 0.1: especificación del perfil core
+
+- **Estado:** borrador de trabajo. Puede cambiar sin aviso mientras la versión sea 0.x.
+- **Fecha:** 2026-11-29
+- **Esquemas:**
+  - [`schema/koma-0.1.schema.json`](../schema/koma-0.1.schema.json): manifiesto `koma.json`.
+  - [`schema/koma-translation-0.1.schema.json`](../schema/koma-translation-0.1.schema.json): ficheros de traducción.
+- **Ejemplos:** [`examples/`](../examples/)
+- **Repositorio:** https://github.com/Klausus/koma
+- **URL de los esquemas:** `https://klausus.github.io/koma/schema/<fichero>`
+- **Licencia:** este texto, [CC BY 4.0](../LICENSE-CC-BY-4.0). Esquemas, datos y ejemplos, MIT o Apache-2.0 (ver [`LICENSE.md`](../LICENSE.md)).
+
+> **Koma** (コマ) significa "viñeta" en japonés.
+
+Las palabras **DEBE**, **NO DEBE**, **DEBERÍA**, **NO DEBERÍA** y **PUEDE** tienen el sentido de RFC 2119 (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY).
+
+---
+
+## 1. Objetivo y principios
+
+Koma cubre la narrativa gráfica en todas sus tradiciones: cómic occidental, manga (Japón), manhwa (Corea), manhua (China, Taiwán, Hong Kong) y webtoon (tira vertical continua). Añade a un CBZ normal la información que un lector necesita para:
+
+- saber **qué es el archivo dentro de la obra** (un tomo, un capítulo...) y **qué capítulos contiene**;
+- leer **viñeta a viñeta** en el orden correcto, con viñetas de cualquier forma;
+- mostrar los **textos** en **varios idiomas y varias traducciones por idioma** (editoriales, ediciones, fansubs, variantes regionales), sabiendo cuál está rotulada en la imagen y cuáles hay que pintar;
+- respetar la **dirección de lectura** (de derecha a izquierda en manga), las **dobles páginas** y la **tira vertical continua** (webtoon).
+
+Principios que no se negocian:
+
+1. **Un archivo Koma es un CBZ válido.** Cualquier lector de CBZ lo abre y muestra las páginas. Los extras solo se activan en lectores que entienden Koma.
+2. **Solo datos.** Todo es JSON. No contiene XML, CSS, HTML, JavaScript ni código de ningún tipo. Es el lector quien decide cómo pintar.
+3. **Coordenadas normalizadas** (0–1), nunca en píxeles absolutos.
+4. **Todo elemento tiene un `id` estable.**
+5. **El esquema es la fuente de verdad.** Si algo no está en este documento o en los esquemas, no existe. Las herramientas no pueden escribir campos que no estén especificados, salvo con el prefijo `x-` (§8.3).
+6. **Toda función tiene definida su degradación** para los lectores que no la soportan.
+7. **Una sola forma de hacer cada cosa.** Por ejemplo, los textos siempre van en ficheros de traducción; nunca dentro del manifiesto.
+8. **El perfil core se puede implementar con un parser de JSON y aritmética de rectángulos.** Es la condición para que exista un plugin de KOReader en Lua.
+
+Fuera del alcance de 0.1: capas o overlays, variantes de color/B&N, notas y glosario, transiciones, audio y ramificaciones. Están en la hoja de ruta (Apéndice A).
+
+---
+
+## 2. Contenedor
+
+### 2.1 El archivo
+
+```
+mi-tomo.cbz
+├── ComicInfo.xml          ← opcional, recomendado
+├── koma.json              ← manifiesto: estructura, páginas, viñetas, regiones de texto
+├── koma/
+│   ├── ja.json            ← una traducción por fichero
+│   ├── es-ES-2005.json
+│   └── es-419-faro.json
+├── 001.jpg
+├── 002.jpg
+└── ...
+```
+
+- Es un archivo ZIP con extensión **`.cbz`**. **NO DEBE** usarse otra extensión.
+- Las páginas son imágenes JPEG, PNG o WebP. Así cualquier lector de CBZ puede mostrarlas.
+- El manifiesto se llama **`koma.json`** y está en la **raíz** del ZIP.
+- Los ficheros de traducción **DEBERÍAN** ir en la carpeta `koma/`. Su ruta exacta la da `translations[].href`.
+- Todos los JSON van en UTF-8 sin BOM.
+- Puede incluir `ComicInfo.xml` (recomendado). Koma **no duplica** sus datos de catálogo: autores, editorial, géneros, etc. siguen en `ComicInfo.xml`. Koma solo añade lo que este no puede expresar (§4.2).
+- Las imágenes **DEBERÍAN** guardarse sin recomprimir (método *stored*), porque ya están comprimidas. Así el lector puede leer cualquier página directamente.
+- `koma.json` **DEBERÍA** ser la primera entrada del ZIP. Esto facilita la lectura en streaming.
+
+### 2.2 Compatibilidad con lectores de CBZ
+
+Los lectores clásicos muestran las imágenes **en orden alfabético por nombre**. Por eso:
+
+- el orden de `pages` **DEBERÍA** coincidir con el orden natural de los nombres de archivo (001.jpg, 002.jpg...). El validador avisa si no coincide;
+- el archivo **NO DEBERÍA** contener imágenes que no sean páginas. Un lector clásico las mostraría como páginas. (Esto condiciona el diseño de las futuras extensiones; ver Apéndice C.) Los ficheros JSON no les afectan.
+
+### 2.3 Ficheros externos (sidecar)
+
+Se pueden añadir datos Koma a un CBZ existente sin volver a empaquetarlo:
+
+```
+Mi tomo.cbz
+Mi tomo.koma.json             ← manifiesto externo
+Mi tomo.koma.fansub-x.json    ← paquete de traducción externo
+```
+
+- **Manifiesto externo:** `<nombre>.koma.json`, en la misma carpeta que el CBZ.
+  - Las rutas que contiene (`image`, `href`) se resuelven **dentro del CBZ**.
+  - Si también hay un manifiesto dentro del CBZ, **el externo tiene prioridad**.
+- **Paquete de traducción externo:** `<nombre>.koma.<lo-que-sea>.json`. Es un fichero de traducción normal (§5).
+  - El lector lo añade a la lista de traducciones como `lettering: "text"`, después de las del manifiesto.
+  - Si su `id` coincide con el de una traducción interna, el paquete externo la sustituye.
+  - Así se distribuye una traducción sin redistribuir las imágenes, como los subtítulos de una película.
+
+### 2.4 Rutas
+
+Las rutas (`image`, `href`) son relativas a la raíz del ZIP:
+
+- usan `/` como separador y distinguen mayúsculas de minúsculas;
+- **NO DEBEN** empezar por `/`, contener segmentos `.` o `..`, contener `\`, ni ser URLs (`https:`, `file:`...);
+- deben apuntar a un archivo que exista en el ZIP.
+
+---
+
+## 3. Sistema de coordenadas
+
+- Cada coordenada se refiere a la **imagen de su página**. `(0, 0)` es la esquina superior izquierda y `(1, 1)` la inferior derecha.
+- Única excepción: en la tira vertical (`layout: "scrolled"`), las coordenadas verticales pueden pasar de 1 para que una viñeta continúe en los tramos siguientes (§6.5.1).
+- `x` y los anchos se miden en proporción al **ancho** de la imagen. `y` y las alturas, en proporción a su **alto**.
+- Como las coordenadas no dependen de la resolución, siguen siendo válidas si la imagen se reescala o se recomprime.
+- Las coordenadas **DEBERÍAN** escribirse con un máximo de 4 decimales. En una página de 2000 px eso son 0,2 px de precisión, y mantiene pequeño el manifiesto.
+- `width` y `height` de la página son informativos: permiten conocer la proporción antes de decodificar la imagen. Para pintar, el lector **DEBE** usar el tamaño real de la imagen decodificada.
+
+### 3.1 Formas
+
+| `type` | Campos | Uso típico |
+|---|---|---|
+| `rect` | `x`, `y` (esquina superior izquierda), `w`, `h` | La mayoría de viñetas |
+| `ellipse` | `cx`, `cy` (centro), `rx`, `ry` (semiejes) | Viñetas circulares, bocadillos |
+| `polygon` | `points`: lista de `[x, y]`, mínimo 3 puntos, en orden | Viñetas inclinadas, bocadillos irregulares |
+
+El polígono se cierra solo (el último punto se une con el primero) y **NO DEBERÍA** cruzarse consigo mismo.
+
+### 3.2 Rectángulo contenedor (bounding box)
+
+Todo lector **DEBE** saber calcular el rectángulo que contiene cada forma. Es la degradación mínima de cualquier forma:
+
+- `rect`: el propio rectángulo.
+- `ellipse`: `x = cx − rx`, `y = cy − ry`, `w = 2·rx`, `h = 2·ry`.
+- `polygon`: mínimo y máximo de las `x` y de las `y` de sus puntos.
+
+En todos los casos se recorta a [0, 1]. Excepción: un lector que soporte el desbordamiento de la tira vertical (§6.5.1) no recorta por abajo.
+
+Este recorte es también la **degradación** del desbordamiento: un lector que no lo soporte muestra la parte de la viñeta que cae en su página, y nada se rompe.
+
+---
+
+## 4. Manifiesto (`koma.json`)
+
+### 4.1 Raíz
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `koma` | sí | Versión de la especificación. En este documento, `"0.1"`. |
+| `id` | recomendado | Identificador estable de **esta publicación** (URN UUID, ISBN...). |
+| `extensions` | no | Extensiones que usa el archivo (§8.2). |
+| `metadata` | no | Identidad y presentación (§4.2). |
+| `contents` | no | Índice de capítulos y secciones (§4.3). |
+| `translations` | no* | Traducciones disponibles (§4.4). *Obligatorio si alguna página tiene `texts`. |
+| `pages` | sí | Páginas en orden de lectura (§4.5). |
+
+### 4.2 `metadata`
+
+| Campo | Valores | Por defecto | Descripción |
+|---|---|---|---|
+| `series` | objeto | — | La obra a la que pertenece este archivo (ver abajo). |
+| `unit` | objeto | — | Qué es este archivo dentro de la obra (ver abajo). |
+| `title` | `{ "idioma": "texto" }` | — | Título propio de esta publicación (de un tomo o capítulo), si lo tiene. |
+| `readingDirection` | `ltr`, `rtl` | `ltr` | Sentido del paso de página y del emparejado de dobles páginas. |
+| `layout` | `paged`, `scrolled` | `paged` | `scrolled` = tira vertical continua (webtoon). Las páginas son tramos consecutivos de la tira (§6.5). |
+
+**`series`**
+
+| Campo | Descripción |
+|---|---|
+| `id` | Identificador estable de la **obra**: el mismo en todos sus tomos y capítulos, y en todas sus ediciones. Permite agrupar archivos y conservar preferencias (por ejemplo, la traducción elegida) por obra. |
+| `title` | `{ "idioma": "texto" }` |
+
+**`unit`**
+
+| Campo | Descripción |
+|---|---|
+| `type` | `volume` (tomo), `chapter` (capítulo suelto), `issue` (grapa o número de cómic occidental), `episode` (episodio de webtoon), `season` (temporada de webtoon completa), `oneshot` (historia autoconclusiva), `special`. Vocabulario abierto: valores propios con `x-`. |
+| `number` | Número como **texto**: `"3"`, `"12.5"`, `"0"`, `"Extra"`. |
+| `volume` | Solo para `type: "chapter"`: tomo al que pertenece, si ya se conoce. En obras que salen por entregas puede faltar. |
+| `season` | Solo para `type: "episode"`: temporada a la que pertenece, si la obra se organiza en temporadas. |
+
+`readingDirection` **no cambia el orden de las viñetas**. Ese orden siempre es explícito (§4.6).
+
+**Relación con `ComicInfo.xml`:**
+
+- Si `koma.json` no trae `readingDirection` y `ComicInfo.xml` tiene `<Manga>YesAndRightToLeft</Manga>`, el lector **DEBERÍA** usar `rtl`.
+- Si `koma.json` no trae `unit` ni `series`, el lector **PUEDE** deducirlos de `<Series>`, `<Volume>` y `<Number>`.
+- Si los dos ficheros traen el mismo dato, manda `koma.json`. El validador avisa si se contradicen.
+
+### 4.3 `contents`
+
+Índice de la publicación. Cada entrada es un rango de páginas:
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `id` | sí | Identificador **estable entre archivos**: el capítulo 13 tiene el mismo `id` en su CBZ suelto y en el tomo que lo recopila. Junto con `series.id`, permite al lector reconocer que es el mismo capítulo. |
+| `type` | sí | `cover`, `chapter`, `episode`, `extra`, `preface`, `afterword`, `credits`, `toc`, `preview`, `ad`, `other`, o valor propio con `x-`. |
+| `number` | no | Número como texto (`"12"`, `"12.5"`). |
+| `title` | no | `{ "idioma": "texto" }`. Cada traducción puede dar el suyo (§5). |
+| `start` | sí | `id` de la primera página (incluida). |
+| `end` | sí | `id` de la última página (incluida). |
+
+- Los rangos se expresan con **`id` de página, no con números de página**. Así no se rompen al insertar o quitar páginas.
+- Las entradas van en orden y **no se solapan**.
+- **Pueden quedar huecos**: portadillas, anuncios o créditos no tienen por qué estar en el índice.
+- En un archivo con `unit.type: "chapter"`, `contents` es opcional: el archivo entero es el capítulo.
+
+### 4.4 `translations`
+
+Una **traducción** es un conjunto completo de textos con una sola procedencia: el original, la edición de una editorial, una reedición, un fansub, una traducción automática... Puede haber **varias traducciones del mismo idioma**.
+
+#### 4.4.1 Etiquetas de idioma
+
+El idioma se indica con una etiqueta BCP 47: un idioma y, opcionalmente, una región o una escritura.
+
+| Etiqueta | Significado |
+|---|---|
+| `es` | Español sin región concreta. Se usa cuando la traducción no distingue variante. |
+| `es-ES` | Español de España |
+| `es-419` | Español de Latinoamérica en general (419 es el código ONU de la región) |
+| `es-MX`, `es-AR`, `es-US`... | Español de un país concreto |
+| `en`, `en-GB`, `en-US` | Inglés genérico, británico, estadounidense |
+| `pt-BR`, `pt-PT` | Portugués de Brasil, de Portugal |
+| `zh-Hans`, `zh-Hant` | Chino simplificado, tradicional |
+| `ja`, `ko` | Japonés, coreano |
+
+- **La primera subetiqueta es siempre el idioma** y la segunda, la región o la escritura. Por eso `pt-br` es portugués de Brasil y nunca bretón: el bretón sería `br` o `br-FR`, con `br` en primera posición.
+- Las etiquetas no distinguen mayúsculas, pero la **forma canónica** es:
+  - idioma en minúsculas: `es`;
+  - región en mayúsculas: `MX`, `BR`, o `419` si es numérica;
+  - escritura con la inicial en mayúscula: `Hant`.
+
+  Ejemplos: `pt-br`, `PT-BR` y `pt-Br` → `pt-BR`; `es-mx` → `es-MX`; `zh-hant-tw` → `zh-Hant-TW`.
+- Los lectores normalizan las mayúsculas siempre, antes de aplicar los alias (§4.4.2). Los editores e importadores **DEBEN** escribir la forma canónica.
+
+#### 4.4.2 Alias de errores comunes
+
+Hay errores muy extendidos en internet que el esquema no puede rechazar, porque son sintácticamente válidos. Por ejemplo, `es-LA` significaría "español de **Laos**".
+
+Para que todas las implementaciones los traten igual, la tabla normativa de alias está en [`spec/data/lang-aliases-0.1.json`](data/lang-aliases-0.1.json):
+
+| Escrito | Se interpreta como | Motivo |
+|---|---|---|
+| `es-LA` | `es-419` | `LA` es Laos. Se usa por error para "Latinoamérica". |
+| `en-UK` | `en-GB` | `UK` no es un código de país; el Reino Unido es `GB`. |
+| `jp`, `cn`, `ua`, `vn`, `gr`, `dk`, `cz` (como idioma) | `ja`, `zh`, `uk`, `vi`, `el`, `da`, `cs` | Son códigos de **país**, no de idioma, y no corresponden a ningún idioma. |
+
+- El alias de idioma se aplica también con región: `jp-JP` → `ja-JP`.
+- Las comparaciones no distinguen mayúsculas: `es-la`, `ES-LA` y `es-LA` son el mismo alias.
+
+Reglas:
+
+- **Lectores:** **DEBEN** aplicar los alias al leer cualquier etiqueta: en `translations`, en los ficheros de traducción, en los paquetes externos, en `localizedText` y en las preferencias del usuario.
+- **Validador:** un alias es un **aviso**, no un error (S19). El validador **DEBERÍA** ofrecer corregirlo automáticamente.
+- **Editores e importadores:** **DEBEN** escribir siempre la forma canónica.
+- **Códigos válidos pero sospechosos** (`kr` es kanuri pero suele querer decir coreano; `se` es sami pero suele querer decir sueco; `br` es bretón pero suele querer decir portugués de Brasil):
+  - **no** tienen alias, porque podrían ser correctos;
+  - el validador avisa (S20), pero solo si aparecen **sueltos** (`br`). Con región (`br-FR`) se entiende que el autor sabe lo que escribe;
+  - en posición de región no son sospechosos: en `pt-BR`, `BR` es Brasil.
+
+#### 4.4.3 Entradas de `translations`
+
+Cada entrada del manifiesto es un índice ligero. El contenido y la procedencia completa están en su fichero (§5).
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `id` | sí | Identificador de la traducción (`es-ES-2005`, `es-419-fansub-x`). |
+| `lang` | sí | Etiqueta BCP 47. |
+| `lettering` | sí | **`image`**: es la traducción que está rotulada en las imágenes de página. **`text`**: el lector tiene que pintar sus textos sobre la imagen. |
+| `label` | recomendado | Nombre para el selector: `"Editorial X (1995)"`, `"Editorial X, reedición (2005)"`, `"Fansub Y"`. |
+| `href` | sí si `lettering: "text"` | Ruta del fichero de traducción. |
+
+Reglas:
+
+- **Como mucho una** traducción tiene `lettering: "image"`. Las imágenes solo pueden mostrar una.
+- **El orden del array es el orden de preferencia** entre traducciones del mismo idioma. La primera es la recomendada.
+- La traducción `image` **DEBERÍA** tener también fichero (`href`). Aunque no se pinte, su texto sirve para buscar, para leer en voz alta, para accesibilidad y como base de la traducción automática. Esta idea viene del atributo `show="False"` de ACBF.
+
+### 4.5 `pages`
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `id` | sí | Identificador único. |
+| `image` | sí | Ruta de la imagen en el ZIP (§2.4). |
+| `width`, `height` | sí | Tamaño en píxeles de la imagen original (informativo, §3). |
+| `side` | no | `left`, `right` o `center`: posición forzada en modo doble página. |
+| `spread` | no | `true` si la imagen ya contiene dos páginas enfrentadas. |
+| `panels` | no | Viñetas **en orden de lectura** (§4.6). |
+| `texts` | no | Regiones de texto **en orden de lectura** de la página (§4.7). |
+
+### 4.6 `panels`
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `id` | sí | Identificador único. |
+| `shape` | sí | Forma (§3.1). |
+
+El **orden del array es el orden de lectura**. En manga, el editor guarda las viñetas de derecha a izquierda. El lector no reordena nada.
+
+Las viñetas pueden solaparse, y no hace falta que cubran toda la página.
+
+### 4.7 `texts`
+
+Cada entrada es una **región** de texto: bocadillo, cartela, onomatopeya, cartel... El manifiesto solo guarda **dónde está y qué es**. **Lo que dice** está en cada fichero de traducción, con el `id` de la región como clave.
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `id` | sí | Identificador único. Clave en los ficheros de traducción. |
+| `kind` | sí | Tipo semántico (ver abajo). |
+| `shape` | sí | Zona que ocupa el texto (§3.1). Es también la zona que se tapa al pintar otra traducción. |
+| `panel` | no | `id` de la viñeta (de la misma página) a la que pertenece. |
+| `rotation` | no | Giro del texto en grados, sentido horario. |
+| `style` | no | Pistas para pintar (ver abajo). |
+
+El **orden del array es el orden de lectura** de los textos en la página: el que se usa para la lectura en voz alta y la navegación accesible.
+
+**`kind`** es un vocabulario abierto. Valores definidos:
+
+| Valor | Significado |
+|---|---|
+| `speech` | Diálogo |
+| `thought` | Pensamiento |
+| `shout` | Grito |
+| `whisper` | Susurro |
+| `caption` | Cartela |
+| `narration` | Narrador |
+| `sfx` | Onomatopeya |
+| `sign` | Texto del escenario (carteles, pantallas...) |
+| `other` | Otro |
+
+Para valores propios se usa el prefijo `x-` (`x-telepathy`). Los lectores **DEBEN** tratar los valores que no conocen como `other`.
+
+**`style`** no es CSS. Solo da pistas:
+
+| Campo | Por defecto | Descripción |
+|---|---|---|
+| `background` | `#FFFFFF` | Color con el que se rellena la forma antes de pintar el texto, para tapar el rotulado original. |
+| `color` | `#000000` | Color del texto. |
+
+Tipografía, tamaño, ajuste de líneas y alineación **los decide el lector**, a partir de `kind` y `writingMode`.
+
+---
+
+## 5. Ficheros de traducción
+
+Cada traducción vive en su propio fichero JSON. El fichero es **autodescriptivo**: tiene sentido por sí solo, y por eso también vale como paquete externo (§2.3).
+
+```json
+{
+  "koma": "0.1",
+  "id": "es-ES-2005",
+  "lang": "es-ES",
+  "label": "Editorial Ejemplo, reedición (2005)",
+  "source": { "type": "human", "from": "ja", "publisher": "Editorial Ejemplo", "edition": "Reedición", "date": "2005" },
+  "seriesTitle": "El faro de noche",
+  "contents": { "ch-012": "La tormenta" },
+  "texts": { "p1-t1": "Aquella noche, la luz del faro se apagó.", "p1-t2": "¿Hay alguien ahí?" }
+}
+```
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `koma` | sí | Versión. |
+| `id`, `lang` | sí | Iguales a los de su entrada en `translations`. |
+| `label` | no | Igual que en `translations`. Para paquetes externos, es el nombre que se muestra. |
+| `writingMode` | no | `horizontal-tb` (por defecto) o `vertical-rl`. Modo para pintar esta traducción. |
+| `source` | recomendado | Procedencia (ver abajo). |
+| `title` | no | Título de la publicación en esta traducción. Sustituye a `metadata.title`. |
+| `seriesTitle` | no | Título de la obra en esta traducción. Sustituye a `metadata.series.title`. |
+| `contents` | no | `id` de entrada del índice → título en esta traducción. Sustituye a `contents[].title`. |
+| `texts` | sí | `id` de región de texto → texto plano. Los saltos de línea se escriben `\n`. |
+
+Así dos traducciones al mismo idioma pueden titular distinto la obra y los capítulos, como suele pasar entre ediciones.
+
+**`source`**
+
+| Campo | Descripción |
+|---|---|
+| `type` | `original` (textos de creación), `human` (traducción humana), `machine` (traducción automática). |
+| `from` | **`id` de la traducción** de partida (no un idioma). Así queda claro si se tradujo del japonés original o de la edición española de 2005. Obligatorio si `type = machine`. |
+| `by` | Persona o equipo (traductor, fansub). |
+| `publisher` | Editorial. |
+| `edition` | Edición: `"Primera edición"`, `"Reedición kanzenban"`... |
+| `date` | `AAAA`, `AAAA-MM` o `AAAA-MM-DD`. |
+| `tool` | Motor y versión de traducción automática. Obligatorio si `type = machine`. |
+
+Una traducción **puede no cubrir todas las regiones**. Es habitual, por ejemplo, que una edición antigua deje las onomatopeyas sin traducir. Las regiones que faltan se tratan según §6.3.
+
+---
+
+## 6. Comportamiento del lector
+
+### 6.1 Niveles de soporte
+
+| Nivel | El lector DEBE... |
+|---|---|
+| **1. Navegación** | Respetar el orden de `pages`, `readingDirection`, `side` y `spread`. Mostrar `contents` como índice si existe. Ofrecer lectura viñeta a viñeta usando, como mínimo, el rectángulo contenedor de cada viñeta. |
+| **2. Texto** | Además: permitir elegir traducción y pintar los textos de las traducciones con `lettering: "text"` (§6.3). |
+
+Un plugin de KOReader puede limitarse al nivel 1 y aun así es un lector Koma válido.
+
+Un lector **solo carga los ficheros de traducción que necesita**: el de la traducción activa y, si hace falta, el de la traducción de respaldo.
+
+### 6.2 Lectura viñeta a viñeta
+
+- La secuencia de una página es su `panels` en orden. Una página sin `panels` es un único paso que muestra la página completa.
+- Para cada viñeta, el lector encuadra **como mínimo** su rectángulo contenedor. **PUEDE**:
+  - añadir margen;
+  - oscurecer o difuminar lo que queda fuera de la forma real (máscara con elipse o polígono).
+- Al terminar la última viñeta, el lector pasa a la página siguiente según `readingDirection`.
+- En `layout: "scrolled"` la lectura viñeta a viñeta es opcional. Si se ofrece, consiste en desplazamientos de una viñeta a la siguiente.
+
+### 6.3 Selección de traducción y pintado de texto
+
+**Selección:**
+
+1. Si el usuario ya eligió una traducción para esta obra (`series.id`), y existe, se usa esa.
+2. Si no, para cada idioma preferido del usuario, en orden, se aplican primero los alias (§4.4.2) y después se busca por este orden:
+   1. **Coincidencia exacta** (`es-MX` = `es-MX`).
+   2. **Cadena de herencia regional**, según los *parent locales* de CLDR: `es-MX` → `es-419` → `es`, `es-US` → `es-419` → `es`, `en-AU` → `en-001` → `en`, `pt-AO` → `pt-PT` → `pt`. Sin datos CLDR, basta con quitar la región: `es-MX` → `es`.
+   3. **Mismo idioma con otra región.** Un usuario que pide `es` o `es-MX` y solo encuentra `es-ES` prefiere eso antes que otro idioma. Si hay varias candidatas, gana la primera de `translations`.
+3. Si en un mismo paso hay varias traducciones candidatas, gana la primera en el orden de `translations`.
+4. Si ninguna coincide con ningún idioma preferido, se usa la traducción `image` (o se muestran las imágenes tal cual, si no hay ninguna).
+5. El lector **DEBERÍA** permitir cambiar de traducción en cualquier momento, mostrando `label`, `lang` y `source`.
+
+**Pintado:**
+
+- Si la traducción activa tiene `lettering: "image"`, el lector muestra las imágenes tal cual.
+- Si tiene `lettering: "text"`, para cada región de `texts`:
+  - **si la traducción tiene texto para ella**:
+    1. rellena la forma con `style.background`;
+    2. pinta el texto dentro de la forma, ajustando el tamaño para que no se salga, con su `writingMode` y `rotation`.
+  - **si no tiene texto**: la región se deja como está, y se ve el rotulado original.
+
+**Traducción automática (opcional):**
+
+- Un lector con traducción automática **PUEDE** generar una traducción que no existe en el archivo.
+- Debe partir de la mejor disponible: `original` > `human` > `machine`, sin encadenar traducciones automáticas si puede evitarlo.
+- Si guarda el resultado, **DEBE** hacerlo como un fichero de traducción más (dentro del CBZ o como paquete externo), con `source.type: "machine"`, `from` (id de la traducción de partida) y `tool`.
+
+### 6.4 Doble página
+
+- En modo doble página el lector empareja páginas consecutivas. Con `rtl`, la primera de cada par va a la **derecha**.
+- `side` fuerza la posición de una página. `center` la muestra sola.
+- Una página con `spread: true` ocupa ella sola las dos posiciones.
+- En modo de una sola página, el lector **PUEDE** mostrar una `spread` girada, ajustada al ancho o recorrida por mitades. Las viñetas siguen funcionando porque sus coordenadas se refieren a la imagen completa.
+
+### 6.5 Tira vertical (webtoon)
+
+Con `layout: "scrolled"`:
+
+- Las páginas son **tramos consecutivos de una misma tira**. Los webtoons se publican troceados en varias imágenes porque una sola sería demasiado alta.
+- El lector los muestra **pegados**, sin márgenes ni separación, escalados al mismo ancho. El desplazamiento es continuo, siempre de arriba abajo.
+- No se aplican `side`, `spread` ni el emparejado de dobles páginas. `readingDirection` no afecta al desplazamiento, pero sigue indicando el sentido de lectura dentro de cada viñeta (útil para manhua o manga en formato vertical).
+- Todos los tramos **DEBERÍAN** tener el mismo ancho en píxeles (S22).
+- Los editores e importadores **DEBERÍAN** cortar los tramos en el espacio entre viñetas, para que ninguna viñeta ni región de texto quede partida entre dos imágenes. Esto también mejora la lectura en los lectores de CBZ clásicos, donde cada tramo es una página.
+- La lectura viñeta a viñeta es opcional (§6.2).
+
+#### 6.5.1 Viñetas que cruzan tramos (desbordamiento)
+
+A veces no se puede cortar entre viñetas:
+
+- **manifiestos externos** sobre un CBZ que ya existe, cuyas imágenes no se pueden volver a cortar;
+- **viñetas más altas** que un tramo razonable;
+- **escenas sin borde** ni separación entre viñetas.
+
+Para esos casos, con `layout: "scrolled"`:
+
+- Una forma (de viñeta o de región de texto) pertenece a la página donde **empieza**, su **página ancla**. El borde superior de la forma está dentro de esa página: `y`, `cy − ry` o la menor `y` de los puntos es menor que 1.
+- Las coordenadas verticales (`y`, `h`, `cy`, `ry` y la `y` de los puntos de un polígono) **PUEDEN pasar de 1**. Se miden en **alturas de la página ancla**. `y = 1.15` significa un 15 % de la altura de la página ancla por debajo de su borde inferior, es decir, dentro del tramo siguiente.
+- Las coordenadas horizontales siguen entre 0 y 1.
+- El lector calcula la posición en la tira así:
+
+  ```
+  posición en la tira = inicio de la página ancla en la tira + y × altura de la página ancla
+  ```
+
+  Las dos medidas se toman con la imagen ya escalada al ancho común. Por eso, con desbordamiento, todos los tramos **DEBEN** tener el mismo ancho (S22).
+- Una forma **NO DEBE** pasar del final de la tira (S7).
+- La forma se lista en la página ancla, así que el orden de lectura no cambia. Las traducciones tampoco: siguen usando el `id` de la región.
+- **Degradación:** un lector que no soporte el desbordamiento recorta la forma a [0, 1] en su página ancla (§3.2).
+
+Ejemplo (tramos de 800×3200): la viñeta empieza al 80 % del tramo `s1` y acaba un 15 % de altura dentro de `s2`.
+
+```json
+{ "id": "s1-c", "shape": { "type": "rect", "x": 0.05, "y": 0.80, "w": 0.90, "h": 0.35 } }
+```
+
+### 6.6 Tolerancia
+
+- El lector **DEBE ignorar** los campos que no conoce, incluidos los `x-*`. Así los archivos de versiones menores posteriores siguen abriéndose.
+- Si `koma.json` no se puede leer, o la versión mayor no está soportada, el lector **DEBE** abrir el archivo como un CBZ normal en vez de fallar.
+- Si un fichero de traducción no se puede leer, el lector **DEBE** quitarlo de la lista de traducciones y seguir funcionando.
+- En un fichero de traducción, las claves de `texts` o de `contents` que no existan en el manifiesto se ignoran.
+
+---
+
+## 7. Reglas semánticas
+
+Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprobarlas.
+
+| # | Regla | Nivel |
+|---|---|---|
+| S1 | Todos los `id` del manifiesto (páginas, viñetas, regiones de texto, entradas de `contents`, traducciones) son únicos. | error |
+| S2 | `texts[].panel` apunta a una viñeta de la **misma** página. | error |
+| S3 | Las claves de `texts` de cada fichero de traducción son `id` de regiones de texto del manifiesto. Las de `contents`, `id` de entradas del índice. | error (aviso en paquetes externos) |
+| S4 | Como mucho una traducción tiene `lettering: "image"`. | error |
+| S5 | Cada `image` y cada `href` existe en el ZIP (o en el CBZ asociado, si es un manifiesto externo). | error |
+| S6 | Ninguna imagen aparece en dos páginas, y ningún `href` en dos traducciones. | error |
+| S7 | Límites de las formas (tolerancia 0,001). En `rect`, `x + w ≤ 1`, y lo mismo en horizontal para elipses y polígonos. En vertical: fuera de `scrolled`, `y + h ≤ 1`; en `scrolled`, la forma empieza dentro de su página ancla y no pasa del final de la tira (§6.5.1). | error |
+| S8 | `source.from` apunta a otra traducción existente (no a sí misma), y las cadenas `from` no forman ciclos. | error |
+| S9 | Cada fichero de traducción tiene el mismo `id` y `lang` que su entrada en `translations`. | error |
+| S10 | `contents`: `start` y `end` son páginas existentes, `start` no va después de `end`, las entradas están en orden de páginas y no se solapan. | error |
+| S11 | `unit.volume` solo aparece con `unit.type: "chapter"`, y `unit.season` solo con `unit.type: "episode"`. | error |
+| S12 | El orden de `pages` coincide con el orden natural de los nombres de imagen. | aviso |
+| S13 | El ZIP no contiene imágenes que no estén en `pages`. | aviso |
+| S14 | Los polígonos no se cruzan consigo mismos. | aviso |
+| S15 | `width`/`height` coinciden con el tamaño real de la imagen, al menos en proporción (±1 %). | aviso |
+| S16 | La traducción `image`, si tiene fichero, cubre todas las regiones de texto. | aviso |
+| S17 | Las coordenadas tienen como mucho 4 decimales. | aviso |
+| S18 | `unit` y `series` no contradicen a `ComicInfo.xml` (`Volume`, `Number`, `Series`). | aviso |
+| S19 | Las etiquetas de idioma están en forma canónica: sin alias (§4.4.2) y con las mayúsculas correctas (`es-MX`, no `es-mx`). Se puede corregir automáticamente. | aviso |
+| S20 | Etiqueta válida pero sospechosa: `kr`, `se` o `br` sueltos, sin región (ver §4.4.2). | aviso |
+| S21 | Dos traducciones con el mismo `lang` tienen `label` distintos. Sin `label` el usuario no puede distinguirlas. | aviso |
+| S22 | Con `layout: "scrolled"`, todas las páginas tienen el mismo `width`. Es aviso en general y **error** si alguna forma desborda a otro tramo (§6.5.1). | aviso / error |
+| S23 | Con `layout: "scrolled"`, ninguna página usa `side` ni `spread` (se ignorarían). | aviso |
+
+---
+
+## 8. Versiones y extensiones
+
+### 8.1 Versiones
+
+- `koma` tiene el formato `MAYOR.MENOR`.
+- Un cambio menor solo **añade** campos opcionales. Un lector 0.1 abre un archivo 0.2 ignorando lo que no conoce.
+- Mientras la versión mayor sea 0, cualquier versión puede romper la compatibilidad.
+
+### 8.2 Extensiones
+
+- Las funciones que no son core (overlays, notas, transiciones, audio...) se definen como **extensiones con nombre**. Cada una tiene su propia sección en la especificación, su esquema y su regla de degradación.
+- Un archivo declara en `extensions` las que usa.
+- Un lector que no conoce una extensión **DEBE** comportarse como si no existiera. Por eso ninguna extensión puede romper la lectura core.
+- En 0.1 no hay extensiones oficiales.
+
+### 8.3 Campos privados `x-`
+
+- Cualquier objeto admite campos que empiecen por `x-` (por ejemplo, el estado de bloqueo de una viñeta en un editor). Las extensiones privadas se declaran también con `x-` en `extensions`.
+- Los lectores los ignoran.
+- Cualquier otro campo que no esté en el esquema es un **error de validación**. Así una errata (`panlels`) se detecta en vez de ignorarse en silencio.
+
+---
+
+## 9. Seguridad
+
+- **Ningún contenido ejecutable.** Koma no tiene ningún mecanismo para incluir scripts, y los lectores **NO DEBEN** interpretar como código ningún campo de texto.
+- **Rutas:** aplicar §2.4 antes de abrir nada. Las rutas fuera del ZIP o con URL se rechazan.
+- **ZIP:** los lectores **DEBERÍAN** limitar:
+  - el tamaño descomprimido de cada entrada y el total;
+  - la proporción de compresión (protección contra *zip bombs*);
+  - el número de entradas.
+- **Imágenes:** limitar las dimensiones máximas antes de decodificar, usando `width`/`height` y la cabecera de la imagen.
+- **Paquetes de traducción externos:** son datos de terceros. Se validan igual que los internos, y su texto nunca se interpreta como marcado.
+- **Texto:** el contenido es texto plano. Nunca se interpreta como HTML ni como marcado.
+
+---
+
+## Apéndice A (informativo): hoja de ruta de extensiones
+
+| Extensión | Qué añade | Degradación |
+|---|---|---|
+| `variants` | Versiones alternativas de cada página por *tags* abiertos y combinables (`color: bw`, `resolution`). Generaliza el `alternate` de Divina. | Se usa la imagen base. |
+| `overlays` | Imágenes superpuestas en posiciones concretas: rotulado ya maquetado por traducción (`lettering: "overlay"`), partes redibujadas, condiciones por traducción o variante. | Se ignoran. |
+| `notes` | Notas, glosario y referencias enlazadas desde textos o regiones. Las notas de traductor van dentro de cada fichero de traducción. | Se ignoran. |
+| `motion` | Transiciones entre viñetas (`cut`, `fade`, `slide`, `push`, `pan-zoom`), con entrada y salida separadas. Animaciones ligadas al scroll para webtoon. | Siempre `cut`. En tinta electrónica y en doble página, `cut` obligatorio. |
+| `audio` | Pistas por obra, página o viñeta: ambiente en bucle o efecto puntual. | Silencio. |
+| `branching` | Saltos ("elige tu aventura") por `id`, nunca por número de página. | Lectura lineal. |
+| `rich-text` | Énfasis y estilos dentro de los textos, como spans con rangos (no marcado). | Texto plano. |
+
+## Apéndice B (informativo): importadores
+
+### ACBF → Koma
+
+| ACBF | Koma |
+|---|---|
+| `<frame points="x,y ...">` (píxeles) | `panels[]` con `polygon` normalizado por el tamaño de la imagen. Se convierte a `rect` si son 4 puntos alineados con los ejes. |
+| `<text-layer lang>` con `show="False"` | Traducción `lettering: "image"`, `source.type: "original"` |
+| `<text-layer lang>` con `show="True"` | Traducción `lettering: "text"`. Si hay dos capas del mismo idioma, se generan dos traducciones con `id` distintos. |
+| `<text-area points type>` | Una región en `texts[]` (forma y tipo) + una entrada en cada fichero de traducción. La misma zona en varias capas se fusiona en una sola región si las formas coinciden. `type` se traduce: `speech`→`speech`, `thought`→`thought`, `commentary`/`formal`→`caption`, `sign`→`sign`, `sound`→`sfx`, el resto→`x-acbf-<tipo>`. |
+| `bgcolor` (heredado de página o capa) | `style.background` |
+| `inverted="true"` | Se intercambian `style.color` y `style.background`. |
+| `text-rotation` | `rotation` |
+| `<p>` con marcado interno | Texto plano (el marcado se descarta y se avisa). |
+| `<reading-direction>` (no estándar, editor 3.0) | `metadata.readingDirection` |
+| `<book-title lang>` | `metadata.title` |
+| `<sequence title volume>` | `metadata.series.title` y `metadata.unit` (`volume` + `number`). |
+| `<author activity="Translator">` | `source.by` de la traducción correspondiente, si se puede asociar. |
+| `references`, `jump`, `transition` | Se guardan para las futuras extensiones `notes`, `branching` y `motion`. En 0.1 se avisa y se descartan. |
+| Imágenes en base64 dentro de `<data>` | Se extraen como archivos de página del CBZ. |
+
+### Divina → Koma
+
+| Divina | Koma |
+|---|---|
+| `readingOrder[]` (imágenes con `width`/`height`) | `pages[]` |
+| `metadata.readingProgression: "rtl"` | `metadata.readingDirection: "rtl"` |
+| `metadata.layout: "scrolled"` | `metadata.layout: "scrolled"` |
+| `belongsTo.series` (`name`, `position`) | `metadata.series.title`, `metadata.unit.number` |
+| `toc` con `rel` `chapter` / `volume` / `episode`... | `contents[]` (rangos calculados a partir de la página de inicio de cada entrada) |
+| `properties.page: left/right/center` | `side` |
+| Guided Navigation `imgref #xywh=percent:x,y,w,h` | `rect` con valores / 100 (y el formato en píxeles dividido entre el tamaño de la imagen) |
+| roles `panel` / `speechBubble` / `shoutBubble` / `sound` | `panels[]` / `texts[]` con `kind` `speech` / `shout` / `sfx` |
+| `text` / `text.plain` + `language` | Fichero de traducción por idioma |
+| `language: "jp"` | Se corrige a `ja`. |
+| `alternate` por idioma, formato o resolución; `transitionForward/Backward`; `sounds`; `layers`; `animations` (reproductor) | Se guardan para `variants`, `overlays`, `motion` y `audio`. En 0.1 se avisa y se descartan. |
+| Carpeta o `.divina` | Se reempaqueta como CBZ con las páginas renombradas en orden natural. |
+
+## Apéndice C (informativo): preguntas abiertas
+
+1. **Recursos de las extensiones sin romper lectores clásicos.** Overlays, variantes y audio añaden imágenes que un lector de CBZ mostraría como páginas. Propuesta: guardarlos en un ZIP interno sin comprimir (`koma.pack`). Los lectores clásicos lo ignoran por la extensión, y el lector Koma lo lee directamente por desplazamiento dentro del archivo.
+2. **Encuadre explícito de viñeta** (`view`) para viñetas muy grandes o para centrar un detalle.
+3. **Huellas de las imágenes** (`sha256`) en los manifiestos y paquetes externos, para detectar que el CBZ ya no coincide (por ejemplo, otra edición con distinta paginación).
+4. Si hace falta un orden de lectura de textos **por viñeta** además del orden global de la página.
+5. **Traducciones que redibujan regiones distintas.** Por ejemplo, una edición que reescribe un cartel que la otra deja en japonés. En 0.1, el manifiesto debe incluir la unión de todas las regiones. ¿Basta con eso?

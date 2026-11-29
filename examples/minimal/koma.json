@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/koma-0.1.schema.json",
+  "koma": "0.1",
+  "pages": [
+    {
+      "id": "p1",
+      "image": "page01.jpg",
+      "width": 1200,
+      "height": 1800,
+      "panels": [
+        { "id": "p1-1", "shape": { "type": "rect", "x": 0.05, "y": 0.05, "w": 0.90, "h": 0.40 } },
+        { "id": "p1-2", "shape": { "type": "rect", "x": 0.05, "y": 0.50, "w": 0.43, "h": 0.45 } },
+        { "id": "p1-3", "shape": { "type": "rect", "x": 0.52, "y": 0.50, "w": 0.43, "h": 0.45 } }
+      ]
+    }
+  ]
+}

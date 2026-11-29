@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "es-ES-2005",
+  "lang": "es-ES",
+  "label": "Editorial Ejemplo, reedición (2005)",
+  "source": {
+    "type": "human",
+    "from": "ja",
+    "by": "Traductora de ejemplo",
+    "publisher": "Editorial Ejemplo",
+    "edition": "Reedición",
+    "date": "2005"
+  },
+  "seriesTitle": "El faro de noche",
+  "contents": {
+    "ch-012": "La tormenta",
+    "ch-013": "La luz"
+  },
+  "texts": {
+    "p1-t1": "Aquella noche, la luz del faro se apagó.",
+    "p1-t2": "¿Hay alguien ahí?",
+    "p1-t3": "BRUUUM",
+    "p1-t4": "…Tengo que ir.",
+    "p2-t1": "¡Espera!",
+    "p2-t2": "Prohibido el paso",
+    "p34-t1": "El faro seguía allí."
+  }
+}

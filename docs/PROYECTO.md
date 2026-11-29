@@ -1,0 +1,481 @@
+# Koma: visión, análisis y plan del proyecto
+
+Este documento reúne todo lo que hay detrás de Koma:
+
+- por qué existe;
+- qué hay ya hecho por otros y qué aprendimos de ello;
+- qué decisiones hemos tomado y por qué;
+- qué falta por hacer.
+
+El *qué* exacto del formato está en la [especificación](../spec/koma-0.1.md). Aquí está el *porqué* y el *después*.
+
+- **Última actualización:** 2026-11-29
+- **Estado del proyecto:** especificación 0.1 en borrador, esquemas y ejemplos validados. Aún no hay código.
+
+---
+
+## Índice
+
+1. [Qué es Koma](#1-qué-es-koma)
+2. [Punto de partida: el análisis inicial y en qué lo corregimos](#2-punto-de-partida-el-análisis-inicial-y-en-qué-lo-corregimos)
+3. [Estado del arte](#3-estado-del-arte)
+4. [Análisis de ACBF](#4-análisis-de-acbf)
+5. [Análisis de Readium Divina](#5-análisis-de-readium-divina)
+6. [Qué adoptamos y de dónde](#6-qué-adoptamos-y-de-dónde)
+7. [Errores que no vamos a cometer](#7-errores-que-no-vamos-a-cometer)
+8. [Principios de diseño](#8-principios-de-diseño)
+9. [Registro de decisiones](#9-registro-de-decisiones)
+10. [Datos medidos](#10-datos-medidos)
+11. [Arquitectura técnica prevista](#11-arquitectura-técnica-prevista)
+12. [Hoja de ruta](#12-hoja-de-ruta)
+13. [Extensiones futuras](#13-extensiones-futuras)
+14. [Preguntas abiertas](#14-preguntas-abiertas)
+15. [Riesgos](#15-riesgos)
+16. [Referencias](#16-referencias)
+
+---
+
+## 1. Qué es Koma
+
+**Koma** (コマ, "viñeta" en japonés) es un formato abierto para narrativa gráfica digital (cómic, manga, manhwa, manhua y webtoon) que **sigue siendo un CBZ**:
+
+- **en cualquier lector de CBZ** el archivo se ve como siempre: las imágenes en orden;
+- **en un lector Koma** se activan los extras.
+
+| Extra | Estado |
+|---|---|
+| Qué es el archivo dentro de la obra (tomo, capítulo...) e índice de capítulos | En la spec 0.1 |
+| Lectura viñeta a viñeta con viñetas de cualquier forma (rectángulo, elipse, polígono) | En la spec 0.1 |
+| Textos de bocadillos en varios idiomas y **varias traducciones por idioma** (editoriales, ediciones, fansubs, variantes regionales) | En la spec 0.1 |
+| Dirección de lectura (de derecha a izquierda en manga), dobles páginas y tira vertical continua (webtoon) | En la spec 0.1 |
+| Traducción automática en lectores con conexión | Comportamiento opcional del lector: [spec §6.3, "Selección de traducción y pintado de texto"](../spec/koma-0.1.md#63-selección-de-traducción-y-pintado-de-texto) |
+| Variantes color/B&N, overlays (imágenes superpuestas), notas y glosario, transiciones, audio, ramificaciones | Extensiones futuras |
+
+**Tradiciones que cubre:**
+
+| Tradición | Origen | Lectura habitual | Particularidades | Cómo lo cubre Koma |
+|---|---|---|---|---|
+| Cómic occidental | EE. UU., Europa | Izquierda a derecha, por páginas | Grapas, álbumes y tomos recopilatorios; color | `unit.type`: `issue` o `volume` |
+| Manga | Japón | **Derecha a izquierda**, por páginas | Blanco y negro, tomos que recopilan capítulos de revista, texto vertical, dobles páginas | `readingDirection: "rtl"`, `contents`, `writingMode: "vertical-rl"`, `spread` |
+| Manhwa | Corea | Izquierda a derecha; impreso por páginas, en digital sobre todo como webtoon | Texto horizontal | `layout`: `paged` o `scrolled` |
+| Manhua | China, Taiwán, Hong Kong | **China continental**: izquierda a derecha, texto horizontal. **Taiwán y Hong Kong**: tradicionalmente de derecha a izquierda, con texto vertical; el horizontal se ha extendido desde los años 90. Es una tendencia, no una regla fija: depende de la editorial y de la plataforma | Chino simplificado (continental) o tradicional (Taiwán, Hong Kong); en digital se publica mucho en tira vertical | `zh-Hans` / `zh-Hant`, `rtl` + `vertical-rl` cuando proceda, `scrolled` |
+| Webtoon | Corea, hoy global | **Desplazamiento vertical continuo** | Color, episodios y temporadas, tira troceada en varias imágenes | `layout: "scrolled"`, `unit.type`: `episode` o `season`; [spec §6.5, "Tira vertical (webtoon)"](../spec/koma-0.1.md#65-tira-vertical-webtoon) |
+
+**Plataformas objetivo:** web, escritorio, móvil y e-readers (Kobo, PocketBook y Kindle con jailbreak) mediante un plugin de KOReader.
+
+**Modelo:** proyecto open source para la comunidad. Sin DRM.
+
+**Público natural:**
+
+- lectores de manga, manhwa, manhua y cómic digital que usan e-readers;
+- lectores de webtoon en móvil, el formato dominante en Corea y cada vez más fuera;
+- equipos de scanlation y traducción, que ya trabajan separando el texto por bocadillos e idiomas;
+- creadores de webcómic;
+- bibliotecas digitales personales: Komga, Kavita y similares.
+
+---
+
+## 2. Punto de partida: el análisis inicial y en qué lo corregimos
+
+El proyecto arrancó con un análisis preliminar. Lo revisamos sin tomar sus decisiones técnicas como punto de partida.
+
+**Lo que sí era acertado:**
+
+- mantener la compatibilidad con CBZ;
+- usar un manifiesto con viñetas en coordenadas normalizadas;
+- separar los datos del renderizado;
+- tener un modo "E Ink" que convierta las transiciones en cortes;
+- que el editor visual sea imprescindible para que el formato se adopte.
+
+**Lo que corregimos:**
+
+| Propuesta inicial | Problema | Qué hacemos |
+|---|---|---|
+| Extensión `.cbzx` | Ningún lector existente la abre sin renombrar. Se pierde la ventaja principal. | Se mantiene `.cbz`. El lector detecta `koma.json` dentro. |
+| Páginas en la raíz + `/pages/bw/` + `/pages/color/` | Triplica el tamaño del archivo. Además, un lector clásico mostraría todas esas imágenes como páginas. | Páginas base en la raíz. El B/N lo genera el lector, salvo versiones dibujadas a propósito (extensión `variants`, con el problema del almacenamiento por resolver). |
+| Traducción automática con ML Kit como parte del diseño | ML Kit solo existe en Android. La traducción es una función del lector, no del formato. | El formato guarda textos y procedencia. Cada lector traduce con lo que tenga. |
+| Empezar por una app nativa de Android | El editor va a ser web de todas formas, y Android solo cubre una plataforma. | Web primero, con una librería TypeScript compartida ([§11, "Arquitectura técnica prevista"](#11-arquitectura-técnica-prevista)). |
+| Muchas funciones al mismo nivel (viñetas, overlays, transiciones, audio...) | Riesgo de acabar en un motor de presentaciones tipo Flash. | Un núcleo pequeño más extensiones opcionales, cada una con su degradación definida. |
+| No mencionaba manga ni lectura de derecha a izquierda, dobles páginas, webtoon ni texto vertical | Son imprescindibles en manga. | Están en el núcleo. |
+| No mencionaba formatos existentes | ACBF y Divina ya cubren buena parte de la idea. | Los analizamos a fondo ([§4, "Análisis de ACBF"](#4-análisis-de-acbf), [§5, "Análisis de Readium Divina"](#5-análisis-de-readium-divina)) e importamos desde ellos. |
+
+---
+
+## 3. Estado del arte
+
+| Proyecto | Qué cubre | Situación |
+|---|---|---|
+| **ComicInfo.xml** (Anansi Project) | Metadatos de catálogo dentro del CBZ: serie, tomo, número, autores, `Manga=YesAndRightToLeft`. | Estándar *de facto*. Koma lo **complementa**, no lo sustituye. No tiene índice de capítulos (solo el atributo `Bookmark` por página, que algunas herramientas usan como marca). |
+| **ACBF** | Viñetas como polígonos, capas de texto por idioma, tipos de bocadillo, notas, saltos, transiciones de página. | Activo de forma intermitente, con muy poca adopción. Ver [§4, "Análisis de ACBF"](#4-análisis-de-acbf). |
+| **Readium Divina** + Guided Navigation | Manifiesto JSON, vocabulario de presentación, imágenes alternativas, lectura guiada por rectángulos. | Especificación con poca adopción y reproductor abandonado. Ver [§5, "Análisis de Readium Divina"](#5-análisis-de-readium-divina). |
+| **EPUB 3 Region-Based Navigation** (W3C) | Navegación por regiones en EPUB de diseño fijo. | Apenas implementado por los lectores. |
+| **Panel View de Kindle / Guided View de Comixology** | Lectura guiada. | Propietarios y cerrados. |
+| **Mokuro** | OCR de manga con texto superpuesto y seleccionable. | Herramienta, no formato. Su comunidad (estudiantes de japonés) es un público natural. |
+| **Kumiko** | Detección automática de viñetas. | Librería Python. La usa el editor de ACBF. Candidata para nuestro editor. |
+| **manga-image-translator** y similares | Detección de bocadillos, OCR, traducción y borrado del texto original de la imagen. | Herramientas. Inspiración para el flujo de trabajo del editor. |
+| **KOReader** | Lector de código abierto para e-readers (Kobo, PocketBook, Kindle), con plugins en Lua. | Destino del plugin. *Pendiente de verificar:* creemos que ya tiene un zoom de viñeta con detección automática y un parser JSON nativo (rapidjson). |
+
+**Conclusión:** buena parte de lo que queremos ya existe en algún sitio. Lo que falta es un formato sencillo con **herramientas para crear archivos** y **lectores en todas las plataformas**. El reto principal de Koma está en el ecosistema, no en el formato.
+
+---
+
+## 4. Análisis de ACBF
+
+**Advanced Comic Book Format.** Es XML con su propio espacio de nombres. Se puede meter dentro de un CBZ.
+
+### 4.1 Situación (verificado el 2026-11-29)
+
+- Creado por una sola persona en 2011. Versiones: 1.0 (2012-04-02) y 1.1 (2017-08-17). La 1.2 es un borrador en la wiki que añade el tipo de texto `sound`.
+- Se trasladó de Launchpad a GitHub el 2024-11-06, con Viewer 3.0 y Editor 3.0 entre diciembre de 2024 y enero de 2025.
+- Últimos commits: especificación 2025-01-03, editor 2025-01-27, visor 2025-01-03, visor Android 2024-12-26.
+- Muy poca adopción: 13 estrellas el repositorio de la especificación y 2 cada herramienta. La web `acbf.info` está "en construcción".
+- Herramientas: visor en Python + GTK, visor Android en Python + Kivy, editor GTK con Kumiko. Licencia GPL-3.0.
+
+### 4.2 Puntos fuertes
+
+- **Valida la idea central de Koma:** el `.acbf` va dentro del CBZ y los lectores antiguos lo abren como un cómic normal.
+- **Viñetas como polígonos** en orden de lectura; pueden solaparse.
+- **Capas de texto por idioma** (`<text-layer lang>`), con la forma de cada bocadillo, su rotación, texto invertido y color de fondo heredable.
+- **Tipos semánticos de bocadillo:** `speech`, `thought`, `commentary`, `formal`, `letter`, `code`, `heading`, `audio`, `sign` (y `sound` en 1.2).
+- **Truco barato para traducir:** un polígono de color tapa el texto original y la traducción se pinta encima, sin borrar nada de la imagen.
+- **Atributo `show`:** `show="False"` significa que el idioma ya está rotulado en la imagen, así que se guarda el texto pero no se pinta. *Verificado en el documento "ACBF Creation – How To" y en el código del editor.* Es el origen de nuestro `lettering: "image" | "text"`.
+- **Notas** (`<references>`) enlazadas desde el texto, y **saltos** (`<jump>`) para historias de "elige tu aventura".
+- **Metadatos ricos:** autores con su rol, títulos traducidos, personajes, serie.
+- **Detección automática de viñetas** en el editor (Kumiko).
+
+### 4.3 Puntos débiles
+
+- **Coordenadas en píxeles absolutos.** Se rompen al reescalar o al tener versiones de la imagen con otra resolución. Alguien pidió porcentajes en 2019 y no se hizo.
+- **Ni viñetas ni bocadillos tienen `id`.** No se puede decir que un bocadillo pertenece a una viñeta, ni sincronizar las traducciones. Hay un bug abierto desde 2021.
+- **No hay superposición de imágenes por idioma.** El texto se pinta con CSS y queda peor que un rotulado profesional. La propuesta lleva abierta desde 2018.
+- **Tres formas de empaquetar el archivo**, una de ellas con las imágenes en base64 dentro del XML (unos 33 % más de tamaño). Cada lector tiene que soportarlas todas.
+- **Esquema permisivo y documentación que lo contradice:**
+  - `points` es un texto libre sin validar;
+  - la wiki y el XSD no coinciden en las etiquetas de formato del texto;
+  - la wiki escribe `"True"`, el XSD exige `"true"` y los visores comparan con `"False"`;
+  - algunos ejemplos usan comillas tipográficas que rompen el XML si se copian.
+- **El estilo depende de CSS** (`<style>` o una hoja externa), lo que obliga al lector a tener un motor de CSS.
+- **Lista cerrada de 26 géneros.**
+- **Los saltos apuntan a un número de página**, así que se rompen al reordenar.
+- **No guarda de dónde viene una traducción:** ni quién la hizo ni si es automática.
+- **La dirección de lectura no existe en la especificación.** *Verificado en el código:*
+  - el Editor 3.0 se inventó una etiqueta `<reading-direction>LTR|RTL</reading-direction>` que no está en el esquema, así que esos archivos no validan;
+  - **el visor no la lee**, y un manga se sigue mostrando de izquierda a derecha;
+  - además, el editor llama a Kumiko con `"rtl": False` fijo, así que en manga detecta las viñetas en el orden equivocado.
+- **Las herramientas van por delante de la especificación**, y los archivos se vuelven incompatibles entre programas.
+- **Una sola persona mantiene el proyecto**, y los lectores están en tecnologías minoritarias (GTK, Kivy).
+
+---
+
+## 5. Análisis de Readium Divina
+
+Es un perfil JSON del manifiesto de publicaciones web de Readium. Lo editan Hadrien Gardeur y Laurent Le Meur (EDRLab). La lectura guiada se describe en otra especificación, **Guided Navigation**.
+
+### 5.1 Situación (verificado el 2026-11-29)
+
+- La especificación no tiene una versión publicada clara. El reproductor de referencia es `edrlab/divina-player-js`: BSD-3, unas 11.500 líneas de JavaScript sobre PixiJS, 34 commits y 6 estrellas. **Último commit: 2021-09-02.**
+- Según su README está integrado en Thorium Reader. Readium Mobile y Readium Web lo anuncian como "futuro".
+- Formato empaquetado: `.divina`, tipo MIME `application/divina+zip`. **No es un CBZ.**
+
+### 5.2 Puntos fuertes
+
+- **JSON**, dentro de un ecosistema serio (Readium).
+- **Vocabulario de presentación bien pensado:**
+  - `readingProgression: "rtl"`;
+  - `layout: "scrolled"` para webtoon;
+  - `properties.page: left | right | center` para dobles páginas;
+  - índice con `rel`: `chapter`, `volume`, `episode`, `issue`, `season`, `part`.
+- **`width` y `height` de cada imagen en el manifiesto**, para maquetar antes de decodificar.
+- **Imágenes alternativas** (`alternate`) por formato, resolución o idioma.
+- **Coordenadas en porcentaje** en Guided Navigation: `#xywh=percent:x,y,w,h`.
+- **Jerarquía de viñeta y bocadillos** con roles (`panel`, `speechBubble`, `shoutBubble`, `sound`), texto con idioma y SSML, `audioref` para narración y `description` para accesibilidad.
+- **Distribución web sin empaquetar**, útil para webcómics.
+
+### 5.3 Puntos débiles
+
+- **Solo rectángulos.** No hay polígonos ni elipses.
+- **Las regiones son cadenas de texto dentro de la URL** (*media fragments*), y la propia especificación reconoce "issues abiertos". Es más frágil que un objeto estructurado.
+- **No tiene un buen modelo multidioma por bocadillo.** Lo resuelve sobre todo con imágenes alternativas por idioma.
+- **No es CBZ.**
+- **Demasiado abstracto:** pensado para la industria editorial en general, con mucha indirección (manifiesto → imagen alternativa → documento de navegación guiada).
+- **Errores en los ejemplos:** usa `"jp"` en lugar de `ja`.
+- **Lo interesante solo existe en el código del reproductor, no en la especificación.** *Verificado leyendo el código:*
+  - **Transiciones:** `cut`, `dissolve`, `slide-in`, `slide-out`, `push` (con dirección) y `animation` (un vídeo o una secuencia de imágenes). Cada una se divide en entrada y salida.
+  - **Sonido:** pistas globales y por segmento, con `looping`, que se activan por tiempo, por progreso de scroll o al llegar a un punto.
+  - **Capas** (`layers`) y **animaciones** con fotogramas clave sobre `alpha`, `x`, `y`, `scale` y `rotation`, ligadas al tiempo, al scroll o a un punto. Es un mini motor de webtoon animado.
+  - **Versiones:** el único "tag" admitido es `language` (lista fija en el código). No hay forma de elegir color o B/N.
+  - **Estilo de texto** con propiedades propias en el JSON (`fontFamily`, `fontSize`, `lineHeight`, `letterSpacing`, `fillColor`), no con CSS.
+  - **En doble página** desactiva animaciones y sonidos y fuerza `cut`. Es una degradación razonable, pero no está documentada.
+  - **No encontramos soporte de ZIP en el código:** el reproductor carga una carpeta con `manifest.json`. El reproductor de referencia no abre el formato empaquetado de su propia especificación.
+
+---
+
+## 6. Qué adoptamos y de dónde
+
+| Idea | Origen | Dónde está en Koma |
+|---|---|---|
+| Manifiesto dentro del CBZ y compatibilidad con lectores clásicos | ACBF | [spec §2, "Contenedor"](../spec/koma-0.1.md#2-contenedor) |
+| JSON con esquema | Divina | `schema/` |
+| Coordenadas en proporción, no en píxeles | Divina | [spec §3, "Sistema de coordenadas"](../spec/koma-0.1.md#3-sistema-de-coordenadas) |
+| Viñetas poligonales | ACBF | [spec §3.1, "Formas"](../spec/koma-0.1.md#31-formas) |
+| Nombres de presentación (`readingDirection`, `layout: scrolled`, `side`) | Divina (adaptados) | [spec §4.2, "`metadata`"](../spec/koma-0.1.md#42-metadata), [§4.5, "`pages`"](../spec/koma-0.1.md#45-pages) |
+| `width`/`height` de cada página en el manifiesto | Divina | [spec §4.5, "`pages`"](../spec/koma-0.1.md#45-pages) |
+| Índice por tipos (capítulo, tomo...) | Divina (`toc` con `rel`) | [spec §4.3, "`contents`"](../spec/koma-0.1.md#43-contents) |
+| Jerarquía página → viñeta → región de texto, con tipos | Divina + ACBF | [spec §4.6, "`panels`"](../spec/koma-0.1.md#46-panels), [§4.7, "`texts`"](../spec/koma-0.1.md#47-texts) |
+| Tipos de bocadillo semánticos | ACBF | `kind` ([spec §4.7, "`texts`"](../spec/koma-0.1.md#47-texts)) |
+| Rotulado en la imagen frente a texto pintado por el lector | ACBF (`show`) | `lettering` ([spec §4.4, "`translations`"](../spec/koma-0.1.md#44-translations)) |
+| Tapar el original con un color y pintar la traducción encima | ACBF (`bgcolor`) | `style.background` ([spec §4.7, "`texts`"](../spec/koma-0.1.md#47-texts)) |
+| Texto + accesibilidad + lectura en voz alta | Divina | Orden de `texts`; ficheros de traducción |
+| Estilo como propiedades acotadas, no CSS | Divina (reproductor) | `style` ([spec §4.7, "`texts`"](../spec/koma-0.1.md#47-texts)) |
+| Imágenes alternativas por *tags* | Divina, generalizado | Extensión `variants` (futura) |
+| Transiciones con entrada y salida separadas; animación ligada al scroll | Divina (reproductor) | Extensión `motion` (futura) |
+| Notas enlazadas; saltos | ACBF | Extensiones `notes` y `branching` (futuras), siempre por `id` |
+| Detección automática de viñetas en el editor | ACBF (Kumiko) | Editor (futuro) |
+
+---
+
+## 7. Errores que no vamos a cometer
+
+| # | Error | Quién lo cometió | Cómo lo evitamos |
+|---|---|---|---|
+| 1 | Coordenadas en píxeles absolutos | ACBF | Siempre proporciones 0–1 ([spec §3, "Sistema de coordenadas"](../spec/koma-0.1.md#3-sistema-de-coordenadas)). |
+| 2 | Varias formas de empaquetar; imágenes en base64 | ACBF | Una sola forma: CBZ con `koma.json`, más manifiestos y traducciones externas con reglas fijas ([spec §2, "Contenedor"](../spec/koma-0.1.md#2-contenedor)). |
+| 3 | Elementos sin `id` | ACBF | Todo tiene `id` estable y único (regla S1). |
+| 4 | La especificación vive en el código del reproductor | Divina | Nada existe si no está en la especificación y en el esquema. Cada función nueva llega con ejemplos que la prueban. |
+| 5 | Documentación que contradice al esquema | ACBF | El esquema manda y los ejemplos se validan automáticamente (CI, pendiente). |
+| 6 | Las herramientas inventan campos (`<reading-direction>`) | ACBF | Esquema estricto: un campo desconocido es error. Lo propio, con prefijo `x-`. |
+| 7 | Listas cerradas (géneros) | ACBF | Vocabularios abiertos con `x-` (`kind`, `unit.type`, `contents.type`). |
+| 8 | Códigos de idioma incorrectos (`jp`) | Divina | Etiquetas BCP 47 + tabla normativa de alias + avisos del validador ([spec §4.4, "`translations`"](../spec/koma-0.1.md#44-translations)). |
+| 9 | Depender de CSS, HTML o JS para pintar | ACBF (CSS) | Solo datos. El lector decide tipografía y maquetación. |
+| 10 | Solo rectángulos; regiones como texto dentro de la URL | Divina | Formas estructuradas: `rect`, `ellipse`, `polygon` ([spec §3.1, "Formas"](../spec/koma-0.1.md#31-formas)). |
+| 11 | Referencias por número de página | ACBF (`jump`) | Siempre por `id` (`contents`, futuro `branching`). |
+| 12 | Traducciones sin procedencia | ACBF, Divina | `source` con `type`, `by`, `publisher`, `edition`, `date`, `from`, `tool` ([spec §5, "Ficheros de traducción"](../spec/koma-0.1.md#5-ficheros-de-traducción)). |
+| 13 | Degradación no documentada | Divina | Cada extensión define su degradación en la especificación ([spec §8.2, "Extensiones"](../spec/koma-0.1.md#82-extensiones), [Apéndice A, "Hoja de ruta de extensiones"](../spec/koma-0.1.md#apéndice-a-informativo-hoja-de-ruta-de-extensiones)). |
+| 14 | Formato que no es CBZ | Divina | `.cbz` obligatorio. |
+| 15 | Dirección de lectura fija en la detección (`rtl: False`) | Editor de ACBF + Kumiko | El orden de viñetas es explícito, y el editor tendrá en cuenta `readingDirection` al detectar. |
+| 16 | Lectores en tecnologías minoritarias | ACBF | Lector web y multiplataforma, más plugin de KOReader. |
+| 17 | Un solo mantenedor y ninguna herramienta para crear archivos | ACBF, Divina | Gobernanza mínima desde el principio. El editor y los importadores son prioritarios ([§12, "Hoja de ruta"](#12-hoja-de-ruta)). |
+| 18 | Abstracción excesiva | Divina | Formato centrado solo en narrativa gráfica: cómic, manga, manhwa, manhua y webtoon. |
+
+---
+
+## 8. Principios de diseño
+
+Resumen (versión normativa en [spec §1, "Objetivo y principios"](../spec/koma-0.1.md#1-objetivo-y-principios)):
+
+1. **Un archivo Koma es un CBZ válido.** Los extras solo existen para quien los entiende.
+2. **Solo datos en JSON.** Nada de XML, CSS, HTML ni JS. El lector hace la magia.
+3. **Coordenadas normalizadas** e **`id` estables**.
+4. **El esquema es la fuente de verdad.**
+5. **Toda función define su degradación.**
+6. **Una sola forma de hacer cada cosa.**
+7. **El núcleo cabe en un plugin de KOReader en Lua**: un parser JSON y aritmética de rectángulos.
+8. **Validación estricta, lectura tolerante.** El validador rechaza erratas; el lector ignora lo que no conoce y, ante cualquier fallo, abre el archivo como un CBZ normal.
+
+---
+
+## 9. Registro de decisiones
+
+Todas tomadas el 2026-11-29.
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D1 | Nombre: **Koma**. Manifiesto `koma.json` en la raíz del CBZ. | Corto, ligado al manga y a las viñetas. |
+| D2 | Extensión `.cbz` obligatoria. | Compatibilidad total con los lectores existentes. |
+| D3 | **Importadores** desde ACBF y Divina. No exportadores. | Lo útil es poder abrir los archivos que ya existen. Exportar a formatos casi sin uso aporta poco. |
+| D4 | Manifiesto y traducciones pueden ir fuera del CBZ (sidecar). El externo tiene prioridad. | Añadir datos o traducciones a un CBZ sin tocarlo, como los subtítulos de una película. |
+| D5 | Tres formas: `rect`, `ellipse` y `polygon`, con un rectángulo contenedor obligatorio como degradación. | Cubre las viñetas y bocadillos reales y sigue siendo implementable en Lua. |
+| D6 | El orden de viñetas y textos es el orden del array. `readingDirection` no lo altera. | Evita el error de ACBF + Kumiko. El lector no tiene que adivinar nada. |
+| D7 | `ComicInfo.xml` se mantiene para el catálogo. Koma no duplica sus datos, salvo lo imprescindible (`unit`, `series`), y manda si se contradicen. | No reinventar lo que ya funciona. |
+| D8 | El archivo indica si es tomo o capítulo (`metadata.unit`) y tiene índice (`contents`) por rangos de `id` de página. Los `id` de serie y capítulo son estables entre archivos. | Un CBZ suele ser un tomo, pero en obras en curso hay CBZ por capítulo. El lector puede reconocer el mismo capítulo en distintos archivos. |
+| D9 | Los números de tomo y capítulo son texto. | `"12.5"`, `"0"`, `"Extra"`. |
+| D10 | Los textos van fuera del manifiesto: **un fichero JSON por traducción**. | Solo se carga la traducción activa, añadir traducciones es añadir ficheros, permite paquetes externos y trabajo en paralelo. Medido en [§10, "Datos medidos"](#10-datos-medidos). |
+| D11 | La unidad es la **traducción**, no el idioma. Puede haber varias del mismo idioma, cada una con su `id`, su nombre visible (`label`) y su procedencia. | Fansub A frente a fansub B, editorial frente a fansub, edición de 1995 frente a reedición de 2005. |
+| D12 | Variantes regionales con etiquetas BCP 47 (`es`, `es-ES`, `es-419`, `es-MX`, `en-GB`...). | Es el estándar, y permite herencia regional (`es-MX` → `es-419` → `es`). |
+| D13 | Tabla normativa de alias (`es-LA`→`es-419`, `en-UK`→`en-GB`, `jp`→`ja`...) como fichero de datos. Las mayúsculas se normalizan siempre (`pt-br`→`pt-BR`). Los códigos válidos pero sospechosos (`kr`, `se`, `br` sueltos) solo generan aviso. | Errores muy extendidos. Todas las implementaciones deben tratarlos igual. |
+| D14 | La traducción automática se guarda como una traducción más, con `from` apuntando a la traducción de partida. | Se sabe si viene del original o de otra traducción. |
+| D15 | Rotulado en la imagen o texto pintado por el lector (`lettering: image | text`). Como mucho una traducción `image`. | Las imágenes solo muestran un idioma. El texto rotulado sigue sirviendo para buscar y para accesibilidad. |
+| D16 | Dos niveles de lector: **1. Navegación** y **2. Texto**. | KOReader puede ser un lector válido solo con el nivel 1. |
+| D17 | Esquema estricto, con `x-` para campos propios. Lectores tolerantes. | Detectar erratas sin romper la compatibilidad hacia delante. |
+| D18 | Coordenadas con un máximo de 4 decimales (recomendado). | 0,2 px de precisión en 2000 px, y menos tamaño. |
+| D19 | Especificación redactada en español durante el borrador. | Revisión cómoda. Se traducirá al inglés antes de publicarla ([§12, "Hoja de ruta"](#12-hoja-de-ruta)). |
+| D20 | Alcance: cómic, manga, manhwa, manhua y webtoon. Se añaden los tipos `episode` y `season`. En la tira vertical, las páginas son tramos que el lector muestra pegados, y conviene cortarlos entre viñetas ([spec §6.5, "Tira vertical (webtoon)"](../spec/koma-0.1.md#65-tira-vertical-webtoon)). | El webtoon y el manhwa digital son hoy una parte enorme de la lectura, y tienen otra estructura: episodios y tira troceada. |
+| D21 | Viñetas que cruzan tramos en webtoon: **desbordamiento desde la página ancla**. Solo con `layout: "scrolled"`, las coordenadas verticales pueden pasar de 1, medidas en alturas de la página donde empieza la forma. Lo primero sigue siendo cortar los tramos entre viñetas ([spec §6.5, "Tira vertical (webtoon)"](../spec/koma-0.1.md#65-tira-vertical-webtoon)). | Cubre los casos que no se pueden recortar (manifiestos externos sobre CBZ existentes, viñetas muy altas, escenas sin borde) con una sola forma y el mismo cálculo de rectángulo, sin tocar el orden ni las traducciones. Si un lector no lo soporta, recorta la forma a [0, 1], como ya preveía la especificación. Descartadas: coordenadas relativas a la tira completa (cambian todo el sistema y pierden precisión en tiras de decenas de miles de píxeles) y viñetas partidas en trozos enlazados (más estructura, dudas sobre a qué trozo va el texto). |
+| D22 | Licencias: **CC BY 4.0** para el texto de la especificación y la documentación; **MIT o Apache-2.0** (a elección) para esquemas, datos, ejemplos y código. | El texto se puede traducir y adaptar citando la fuente. Lo que se incrusta en software se puede usar en cualquier proyecto, comercial o libre, incluido KOReader (AGPL) y proyectos GPLv2 (vía MIT). Apache-2.0 aporta además cesión de patentes. |
+| D23 | El repositorio está en la cuenta personal **`github.com/Klausus/koma`**, y los esquemas se sirven en `https://klausus.github.io/koma/schema/`. | Es lo más rápido de montar. Mover el proyecto a una organización más adelante reduce el riesgo de depender de una sola persona, aunque obligaría a cambiar los `$id` (aceptable mientras la versión sea 0.x). Se valoró un dominio propio (`koma.klausus.dev`) y se descartó para no añadir configuración. Convive con el sitio personal `klausus.github.io` (sin dominio propio): ese sitio no debe crear una ruta `/koma`. Si algún día recibe un dominio propio, GitHub redirigirá también `klausus.github.io/koma/...` a ese dominio. |
+
+---
+
+## 10. Datos medidos
+
+Manga sintético de 200 páginas, con 5 viñetas y 8 textos por página:
+
+| Contenido | Tamaño | Comprimido (ZIP) |
+|---|---|---|
+| JSON único, 1 idioma | 386 KB | 73 KB |
+| JSON único, 3 idiomas | 556 KB | 178 KB |
+| JSON único, 10 idiomas | 1,1 MB | 471 KB |
+| **Separado**: estructura | 290 KB | 45 KB |
+| **Separado**: cada traducción | ~90 KB | ~25–48 KB |
+
+- Leer el JSON de 1,1 MB tarda unos 5 ms en un Mac (M-series).
+- Las imágenes de un tomo ocupan entre 50 y 150 MB, así que el manifiesto es irrelevante en tamaño.
+- El punto débil es un parser en Lua puro en un e-reader. Es una estimación de orden de segundos para 1 MB, **sin medir en un dispositivo**. Con la separación por traducción, el lector solo carga unos 380 KB.
+- No hace falta dividir la estructura por páginas o capítulos.
+
+---
+
+## 11. Arquitectura técnica prevista
+
+Es un plan, no algo cerrado. Se revisará al empezar a programar.
+
+```
+                 ┌───────────────────────────────┐
+                 │  koma-core (TypeScript)       │
+                 │  lectura de ZIP, validación,  │
+                 │  geometría, selección de      │
+                 │  traducción, alias de idioma  │
+                 └──────┬───────────┬────────────┘
+                        │           │
+        ┌───────────────┘           └──────────────┐
+        ▼                                          ▼
+  Editor web (Koma Studio)                 Lector web (PWA)
+  detección de viñetas, OCR,                ├─ escritorio: Tauri
+  traducciones, importadores                └─ móvil: Tauri Mobile o Capacitor
+
+  Plugin KOReader (Lua, independiente)  ← solo nivel 1 (y nivel 2 si es viable)
+  App nativa Android (solo si hace falta el SDK de BOOX para la tinta electrónica)
+```
+
+- **Por qué TypeScript y web primero:**
+  - el editor va a ser web de todas formas;
+  - una sola librería sirve al editor, al lector web, al escritorio y al móvil;
+  - el validador y los importadores se comparten.
+- **Alternativa descartada por ahora:** un núcleo en Rust compilado a WASM y a nativo. Es más limpio, pero bastante más trabajo para un proyecto que empieza pequeño. Se puede reconsiderar si el rendimiento lo pide.
+- **KOReader:** plugin en Lua puro que lee `koma.json` y hace zoom al rectángulo contenedor de cada viñeta. *Pendiente de verificar:* el parser JSON nativo de KOReader y cómo encaja con su zoom de viñeta actual.
+- **Detección automática en el editor:** candidatos como Kumiko (viñetas), detectores de bocadillos y OCR de manga (al estilo de Mokuro o manga-ocr). Todo pasa por el `readingDirection` de la obra.
+
+---
+
+## 12. Hoja de ruta
+
+### Hecho
+
+- [x] Análisis del planteamiento inicial y del estado del arte.
+- [x] Análisis de ACBF y Divina, verificado contra el código fuente.
+- [x] Especificación 0.1 del núcleo (borrador): [`spec/koma-0.1.md`](../spec/koma-0.1.md).
+- [x] Esquemas JSON del manifiesto y de los ficheros de traducción.
+- [x] Tabla normativa de alias de idioma.
+- [x] Ejemplos: mínimo, capítulo suelto, tomo de manga con 5 traducciones y episodio de webtoon (manhwa). Todos pasan la validación del esquema. Las reglas semánticas solo se han comprobado en el tomo y en el webtoon, con scripts provisionales.
+
+### Fase 0: preparar el repositorio
+
+- [x] Licencias: texto con CC BY 4.0; código, esquemas, datos y ejemplos con MIT o Apache-2.0 ([`LICENSE.md`](../LICENSE.md)).
+- [x] URL pública de los esquemas: `https://klausus.github.io/koma/schema/...`, en el repositorio `github.com/Klausus/koma`.
+- [x] Guía de contribución y proceso para cambiar el formato ([`CONTRIBUTING.md`](../CONTRIBUTING.md)), y registro de cambios ([`CHANGELOG.md`](../CHANGELOG.md)).
+- [x] Repositorio git local con el primer commit (autor `Klausus <koma@klausus.dev>`).
+- [ ] Publicar: crear el repositorio público `Klausus/koma`, subir la rama `main` y activar GitHub Pages para que los esquemas se sirvan en la URL de sus `$id`.
+
+### Fase 1: validador y librería
+
+- [ ] `koma-core` en TypeScript: lectura de CBZ en streaming, carga del manifiesto y las traducciones, geometría (rectángulos contenedores) y selección de traducción.
+- [ ] Validador: los dos esquemas + reglas S1–S21, con corrección automática (alias, mayúsculas, decimales).
+- [ ] Línea de comandos: `koma validate`, `koma fix`, `koma info`.
+- [ ] Batería de pruebas con archivos válidos e inválidos, y CI que valide la especificación, los esquemas y los ejemplos en cada cambio.
+- [ ] Ejemplos con imágenes reales de cómics de licencia libre (CC).
+
+### Fase 2: importadores
+
+- [ ] ACBF → Koma (incluida la etiqueta no estándar `<reading-direction>`).
+- [ ] Divina → Koma (incluido lo que solo existe en el reproductor).
+- [ ] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`).
+- [ ] Mokuro → Koma (regiones de texto + texto japonés), si es viable.
+- [ ] Carpeta de imágenes de webtoon → Koma `scrolled`, con recorte de los tramos en el espacio entre viñetas.
+
+### Fase 3: editor web (Koma Studio)
+
+- [ ] Abrir un CBZ, dibujar y editar viñetas y regiones (rectángulo, elipse, polígono).
+- [ ] Detección automática de viñetas y bocadillos según la dirección de lectura; el usuario solo corrige.
+- [ ] OCR para rellenar el texto original.
+- [ ] Gestión de traducciones: varias por idioma, procedencia, edición en paralelo.
+- [ ] Índice de capítulos, tomo o capítulo, episodio o temporada, serie.
+- [ ] Modo tira vertical: ver la tira completa, y cortar o volver a cortar los tramos entre viñetas.
+- [ ] Exportar CBZ y paquetes de traducción externos.
+
+### Fase 4: lectores
+
+- [ ] Lector web (PWA): niveles 1 y 2, traducción automática opcional.
+- [ ] Escritorio (Tauri) y móvil (Tauri Mobile o Capacitor).
+- [ ] Plugin de KOReader: nivel 1, y nivel 2 si es viable.
+- [ ] Modo E Ink: sin animaciones, refresco controlado.
+
+### Fase 5: publicación
+
+- [ ] Traducir la especificación al inglés.
+- [ ] Publicar la 0.x para recibir comentarios de las comunidades: KOReader, scanlation, Komga y Kavita, Mokuro.
+- [ ] Contactar con Komga, Kavita y Mihon por si quieren leer `koma.json`.
+
+### Fase 6: extensiones
+
+Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras)): `variants` → `overlays` → `notes` → `motion` → `audio` → `branching` → `rich-text`.
+
+---
+
+## 13. Extensiones futuras
+
+| Extensión | Qué añade | Degradación |
+|---|---|---|
+| `variants` | Versiones alternativas de página por *tags* abiertos y combinables (`color: bw`, `resolution`...). | Imagen base. |
+| `overlays` | Imágenes superpuestas en posiciones concretas: rotulado ya maquetado por traducción (`lettering: "overlay"`), partes redibujadas, condiciones por traducción o variante. | Se ignoran. |
+| `notes` | Notas, glosario y referencias enlazadas desde regiones o textos. Notas de traductor dentro de cada fichero de traducción. | Se ignoran. |
+| `motion` | Transiciones entre viñetas con entrada y salida separadas (`cut`, `fade`, `slide`, `push`, `pan-zoom`), y animación ligada al scroll para webtoon. | `cut`. Obligatorio en tinta electrónica y en doble página. |
+| `audio` | Ambiente en bucle o efectos por obra, página o viñeta. | Silencio. |
+| `branching` | Saltos de "elige tu aventura", por `id`. | Lectura lineal. |
+| `rich-text` | Énfasis y estilos dentro del texto, como rangos (no marcado). | Texto plano. |
+
+**Requisito previo:** resolver dónde se guardan las imágenes y el audio de las extensiones sin que un lector clásico los muestre como páginas (pregunta 1 de [§14, "Preguntas abiertas"](#14-preguntas-abiertas)).
+
+---
+
+## 14. Preguntas abiertas
+
+1. **Recursos de las extensiones.** Propuesta: guardarlos en un ZIP interno sin comprimir (`koma.pack`). Los lectores clásicos lo ignoran y el lector Koma lo lee directamente dentro del archivo. Falta validarlo con lectores reales (KOReader, CDisplayEx, YACReader, Komga...).
+2. **Encuadre explícito de viñeta** (`view`) para viñetas muy grandes o para centrar un detalle.
+3. **Huellas de las imágenes** (`sha256`) en manifiestos y paquetes externos, para detectar que el CBZ no coincide (otra edición, otra paginación).
+4. **Orden de lectura de textos por viñeta**, además del orden global de la página.
+5. **Regiones que solo usa una traducción.** En 0.1 el manifiesto contiene la unión de todas. ¿Basta?
+6. **KOReader:** comprobar su parser JSON nativo, su zoom de viñeta actual y el rendimiento real en un Kobo o PocketBook.
+7. **Traducciones de la portada y otros textos fuera de `texts`** (título en la portada rotulada, créditos...). ¿Basta con tratarlos como regiones `sign` o `caption`?
+
+---
+
+## 15. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| **Adopción** (el problema del huevo y la gallina) | Compatibilidad CBZ desde el primer día, importadores, editor con detección automática y comunidades concretas como primer público (scanlation, Mokuro, KOReader). |
+| **Trabajo para crear archivos** (nadie dibuja 200 páginas de viñetas a mano) | Detección automática + OCR, con el usuario solo corrigiendo. |
+| **Crecimiento descontrolado del formato** | Núcleo pequeño, extensiones con degradación obligatoria, y la regla "si no cabe en Lua, no es core". |
+| **Un solo mantenedor** (lo que acabó con ACBF y Divina) | Gobernanza y guía de contribución desde la fase 0, especificación publicada en inglés y validador automático. |
+| **Herramientas que se desvían de la especificación** | Esquema estricto, CI y batería de pruebas compartida. |
+| **Contexto legal** | Koma es un formato neutro. Los paquetes de traducción externos no contienen imágenes, pero su uso con obras con derechos depende de cada usuario y jurisdicción. Los ejemplos del proyecto usarán solo obras libres. |
+
+---
+
+## 16. Referencias
+
+- **ACBF:**
+  - organización en GitHub: https://github.com/ACBF-Advanced-Comic-Book-Format (especificación, Viewer, Editor, Viewer for Android);
+  - Launchpad (histórico): https://launchpad.net/acbf
+- **Readium Divina:**
+  - perfil: https://readium.org/webpub-manifest/profiles/divina
+  - Web Publication Manifest: https://readium.org/webpub-manifest/
+  - Guided Navigation: https://readium.org/guided-navigation/
+  - reproductor: https://github.com/edrlab/divina-player-js
+- **ComicInfo.xml** (Anansi Project): https://github.com/anansi-project/comicinfo
+- **Kumiko:** https://github.com/njean42/kumiko
+- **Mokuro:** https://github.com/kha-white/mokuro
+- **KOReader:** https://github.com/koreader/koreader
+- **BCP 47 / RFC 5646** (etiquetas de idioma): https://www.rfc-editor.org/rfc/rfc5646
+- **CLDR parent locales** (herencia regional): https://github.com/unicode-org/cldr (`common/supplemental/supplementalData.xml`, `parentLocales`)
+- **RFC 2119** (DEBE, DEBERÍA...): https://www.rfc-editor.org/rfc/rfc2119

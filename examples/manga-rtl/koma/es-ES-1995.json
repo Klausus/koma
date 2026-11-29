@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "es-ES-1995",
+  "lang": "es-ES",
+  "label": "Editorial Ejemplo (1995)",
+  "source": {
+    "type": "human",
+    "from": "ja",
+    "by": "Traductor de ejemplo",
+    "publisher": "Editorial Ejemplo",
+    "edition": "Primera edición",
+    "date": "1995-06"
+  },
+  "seriesTitle": "El faro nocturno",
+  "contents": {
+    "ch-012": "Tempestad",
+    "ch-013": "Luz"
+  },
+  "texts": {
+    "p1-t1": "Esa noche, la luz del faro se extinguió.",
+    "p1-t2": "¿Hay alguien?",
+    "p1-t4": "…Debo ir.",
+    "p2-t1": "¡Aguarda!",
+    "p2-t2": "Prohibida la entrada",
+    "p34-t1": "El faro aún estaba allí."
+  }
+}

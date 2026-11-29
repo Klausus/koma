@@ -1,0 +1,18 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Node / TypeScript
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Entorno local
+.env
+.env.*

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "es-ES-fan",
+  "lang": "es-ES",
+  "label": "Scan Luna (España)",
+  "source": { "type": "human", "from": "ko", "by": "Scan Luna", "date": "2026-11" },
+  "title": "En la azotea",
+  "seriesTitle": "El repartidor de la luz de luna",
+  "texts": {
+    "s1-t1": "Aquella noche, no había nadie en la azotea.",
+    "s1-t2": "¿Hay alguien aquí?",
+    "s1-t3": "¡BLAM!",
+    "s2-t1": "…No puede ser.",
+    "s2-t2": "¡Espera!"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://klausus.github.io/koma/schema/koma-translation-0.1.schema.json",
+  "$comment": "SPDX-License-Identifier: MIT OR Apache-2.0. Repositorio: https://github.com/Klausus/koma",
+  "title": "Koma translation 0.1",
+  "description": "Fichero de traducción Koma: todos los textos de UNA traducción (un idioma, una autoría, una edición). Es autodescriptivo, así que también puede distribuirse como paquete externo junto a un CBZ. Las reglas que JSON Schema no puede expresar están en spec/koma-0.1.md, sección 'Reglas semánticas'.",
+  "type": "object",
+  "required": ["koma", "id", "lang", "texts"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "koma": { "$ref": "koma-0.1.schema.json#/$defs/version" },
+    "id": {
+      "description": "Igual al id de la entrada de translations en koma.json.",
+      "$ref": "koma-0.1.schema.json#/$defs/id"
+    },
+    "lang": { "$ref": "koma-0.1.schema.json#/$defs/lang" },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "writingMode": {
+      "description": "Modo de escritura para pintar los textos de esta traducción.",
+      "enum": ["horizontal-tb", "vertical-rl"],
+      "default": "horizontal-tb"
+    },
+    "source": { "$ref": "#/$defs/source" },
+    "title": {
+      "description": "Título de la publicación en esta traducción. Tiene prioridad sobre metadata.title.",
+      "type": "string",
+      "minLength": 1
+    },
+    "seriesTitle": {
+      "description": "Título de la obra en esta traducción. Tiene prioridad sobre metadata.series.title.",
+      "type": "string",
+      "minLength": 1
+    },
+    "contents": {
+      "description": "Títulos de las entradas del índice en esta traducción: id de contents -> título.",
+      "type": "object",
+      "propertyNames": { "$ref": "koma-0.1.schema.json#/$defs/id" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "texts": {
+      "description": "id de región de texto -> texto plano (saltos de línea con \\n).",
+      "type": "object",
+      "propertyNames": { "$ref": "koma-0.1.schema.json#/$defs/id" },
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+
+  "$defs": {
+    "source": {
+      "description": "Procedencia de la traducción.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "original = textos de creación; human = traducción humana; machine = traducción automática.",
+          "enum": ["original", "human", "machine"]
+        },
+        "from": {
+          "description": "id de la traducción de partida (no un idioma). Obligatorio si type = machine.",
+          "$ref": "koma-0.1.schema.json#/$defs/id"
+        },
+        "by": {
+          "description": "Persona o equipo: traductor, fansub...",
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "description": "Editorial que publicó esta traducción.",
+          "type": "string",
+          "minLength": 1
+        },
+        "edition": {
+          "description": "Edición: \"Primera edición\", \"Reedición kanzenban\"...",
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "description": "Fecha de la traducción o de su edición.",
+          "$ref": "koma-0.1.schema.json#/$defs/partialDate"
+        },
+        "tool": {
+          "description": "Motor y versión de traducción automática. Obligatorio si type = machine.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false,
+      "if": { "properties": { "type": { "const": "machine" } } },
+      "then": {
+        "properties": { "from": true, "tool": true },
+        "required": ["from", "tool"]
+      }
+    }
+  }
+}

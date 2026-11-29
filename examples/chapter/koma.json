@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/koma-0.1.schema.json",
+  "koma": "0.1",
+  "id": "urn:uuid:c41a0e77-5d2b-4f6e-9a08-2b7d3e1f9c40",
+  "metadata": {
+    "series": {
+      "id": "urn:uuid:9e2d4c1a-7b3f-4a10-8c55-1f0e6d2b7a33",
+      "title": { "ja": "夜の灯台", "es": "El faro de noche" }
+    },
+    "unit": { "type": "chapter", "number": "14" },
+    "title": { "ja": "帰り道", "es": "El camino de vuelta" },
+    "readingDirection": "rtl"
+  },
+  "pages": [
+    {
+      "id": "c14-p1",
+      "image": "001.jpg",
+      "width": 1400,
+      "height": 2000,
+      "panels": [
+        { "id": "c14-p1-a", "shape": { "type": "rect", "x": 0.04, "y": 0.04, "w": 0.92, "h": 0.45 } },
+        { "id": "c14-p1-b", "shape": { "type": "rect", "x": 0.04, "y": 0.52, "w": 0.92, "h": 0.44 } }
+      ]
+    }
+  ]
+}

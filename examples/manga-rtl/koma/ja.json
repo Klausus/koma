@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../schema/koma-translation-0.1.schema.json",
+  "koma": "0.1",
+  "id": "ja",
+  "lang": "ja",
+  "label": "日本語（オリジナル）",
+  "writingMode": "vertical-rl",
+  "source": { "type": "original" },
+  "texts": {
+    "p1-t1": "その夜、灯台の光が消えた。",
+    "p1-t2": "誰かいるの？",
+    "p1-t3": "ゴオオ",
+    "p1-t4": "…行かなきゃ。",
+    "p2-t1": "待って！",
+    "p2-t2": "立入禁止",
+    "p34-t1": "灯台は、まだそこにあった。"
+  }
+}

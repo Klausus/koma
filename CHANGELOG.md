@@ -1,0 +1,47 @@
+# Registro de cambios
+
+Cambios en la especificación, los esquemas y los datos de Koma. Mientras la versión sea 0.x, cualquier cambio puede romper la compatibilidad.
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## [Sin publicar]
+
+### 0.1 (borrador inicial): 2026-11-29
+
+Primera versión del perfil core.
+
+**Contenedor**
+- Archivo `.cbz` con `koma.json` en la raíz.
+- Ficheros de traducción en `koma/`.
+- Manifiesto y paquetes de traducción externos junto al CBZ (sidecar).
+
+**Estructura**
+- `metadata`:
+  - `series` y `unit`, con los tipos `volume`, `chapter`, `issue`, `episode`, `season`, `oneshot` y `special`;
+  - `title`, `readingDirection` y `layout` (`paged` o `scrolled`).
+- `contents`: índice de capítulos, episodios y secciones, con rangos de `id` de página.
+
+**Páginas y regiones**
+- Páginas con `width`/`height`, `side` y `spread`.
+- Viñetas y regiones de texto con formas `rect`, `ellipse` y `polygon`, en coordenadas normalizadas.
+- Tipos de región de texto (`kind`) como vocabulario abierto.
+
+**Traducciones**
+- Varias traducciones por idioma, cada una con su `id`.
+- `lettering: image | text`.
+- Procedencia (`source`): original, humana o automática, con autoría, editorial, edición y fecha.
+
+**Idiomas**
+- Etiquetas BCP 47 en forma canónica.
+- Tabla normativa de alias en `spec/data/lang-aliases-0.1.json` (`es-LA`→`es-419`, `en-UK`→`en-GB`, `jp`→`ja`...).
+- Selección de traducción con herencia regional de CLDR.
+
+**Tira vertical (webtoon)**
+- Las páginas son tramos que el lector muestra pegados.
+- Desbordamiento de viñetas entre tramos desde la página ancla.
+
+**Comportamiento y validación**
+- Lectores de nivel 1 (navegación) y nivel 2 (texto).
+- Reglas semánticas S1–S23.
+- Esquemas JSON (draft 2020-12) del manifiesto y de los ficheros de traducción.
+- Ejemplos: mínimo, capítulo suelto, tomo de manga con 5 traducciones y episodio de webtoon.
