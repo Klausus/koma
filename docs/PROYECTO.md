@@ -406,9 +406,10 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 
 ### Fase 1b: librería `koma-js` (repositorio aparte)
 
-- [ ] Lectura de CBZ en streaming, carga del manifiesto y las traducciones.
-- [ ] Geometría, selección de traducción y desbordamiento de la tira, pasando los vectores de este repositorio.
-- [ ] Línea de comandos `koma info`.
+- [x] Lectura de CBZ bajo demanda (lector de ZIP propio con ZIP64, CRC32 y límites), desde bytes, `Blob`/`File`, disco o HTTP con `Range`; carga del manifiesto y las traducciones con lectura tolerante y ficheros externos.
+- [x] Geometría, selección de traducción y desbordamiento de la tira, pasando los vectores de este repositorio (submódulo fijado).
+- [x] Línea de comandos `koma info`.
+- [ ] Publicar el repositorio `Klausus/koma-js` y, más adelante, el paquete `koma-js` en npm.
 
 ### Fase 2: importadores (en `koma-js`)
 

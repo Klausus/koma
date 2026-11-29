@@ -54,7 +54,7 @@ mi-tomo.cbz
 | Repositorio | Qué es | Estado |
 |---|---|---|
 | **[Klausus/koma](https://github.com/Klausus/koma)** (este) | Especificación, esquemas, ejemplos, pruebas de conformidad y validador de referencia | Borrador 0.1 |
-| Klausus/koma-js | Librería TypeScript para aplicaciones e importadores (ACBF, Divina, ComicInfo.xml, Mokuro, carpetas de imágenes, CBZ y CBR sin `koma.json` de cómic, manga y webtoon) | Por crear |
+| Klausus/koma-js | Librería TypeScript para aplicaciones e importadores (ACBF, Divina, ComicInfo.xml, Mokuro, carpetas de imágenes, CBZ y CBR sin `koma.json` de cómic, manga y webtoon) | 0.1.0 en desarrollo (lectura); importadores pendientes |
 | Klausus/koma-studio | Editor web | Por crear |
 | Klausus/koma-reader | Lector web, escritorio y móvil | Por crear |
 | Klausus/koma-koplugin | Plugin de KOReader | Por crear |
@@ -64,7 +64,7 @@ mi-tomo.cbz
 Borrador 0.1. Siguientes pasos (detalle en [`docs/PROYECTO.md`](docs/PROYECTO.md), §12):
 
 1. Validador de referencia, pruebas de conformidad y vectores de comportamiento, en este repositorio.
-2. Librería `koma-js` e importadores.
+2. Importadores en `koma-js` (la lectura ya está hecha).
 3. Editor web (`koma-studio`).
 4. Lector (`koma-reader`) y plugin de KOReader (`koma-koplugin`).
 
