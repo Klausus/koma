@@ -44,15 +44,24 @@ mi-tomo.cbz
 | [`examples/webtoon/`](examples/webtoon/koma.json) | Episodio de webtoon (manhwa) en tira vertical: tramos, episodio y temporada, coreano original + traducción |
 | [`examples/manga-rtl/`](examples/manga-rtl/koma.json) | Tomo 3 de un manga de derecha a izquierda: índice de capítulos, viñetas rect/elipse/polígono, doble página, japonés original rotulado + dos ediciones `es-ES` (1995 y 2005) + fansub `es-419` + inglés automático |
 
+## Ecosistema
+
+| Repositorio | Qué es | Estado |
+|---|---|---|
+| **[Klausus/koma](https://github.com/Klausus/koma)** (este) | Especificación, esquemas, ejemplos, pruebas de conformidad y validador de referencia | Borrador 0.1 |
+| Klausus/koma-js | Librería TypeScript para aplicaciones e importadores (ACBF, Divina, ComicInfo.xml, Mokuro, webtoon) | Por crear |
+| Klausus/koma-studio | Editor web | Por crear |
+| Klausus/koma-reader | Lector web, escritorio y móvil | Por crear |
+| Klausus/koma-koplugin | Plugin de KOReader | Por crear |
+
 ## Estado
 
-Borrador 0.1. Siguientes pasos previstos:
+Borrador 0.1. Siguientes pasos (detalle en [`docs/PROYECTO.md`](docs/PROYECTO.md), §12):
 
-1. Validador (esquemas + reglas semánticas de la spec §7) y batería de pruebas.
-2. Librería de referencia en TypeScript: lectura del CBZ, validación y geometría.
-3. Importadores ACBF → Koma y Divina → Koma.
-4. Editor web con detección automática de viñetas.
-5. Lector web/escritorio/móvil y plugin de KOReader.
+1. Validador de referencia, pruebas de conformidad y vectores de comportamiento, en este repositorio.
+2. Librería `koma-js` e importadores.
+3. Editor web (`koma-studio`).
+4. Lector (`koma-reader`) y plugin de KOReader (`koma-koplugin`).
 
 ## Contribuir
 

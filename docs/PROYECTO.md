@@ -303,6 +303,7 @@ Todas tomadas el 2026-11-29.
 | D21 | Viñetas que cruzan tramos en webtoon: **desbordamiento desde la página ancla**. Solo con `layout: "scrolled"`, las coordenadas verticales pueden pasar de 1, medidas en alturas de la página donde empieza la forma. Lo primero sigue siendo cortar los tramos entre viñetas ([spec §6.5, "Tira vertical (webtoon)"](../spec/koma-0.1.md#65-tira-vertical-webtoon)). | Cubre los casos que no se pueden recortar (manifiestos externos sobre CBZ existentes, viñetas muy altas, escenas sin borde) con una sola forma y el mismo cálculo de rectángulo, sin tocar el orden ni las traducciones. Si un lector no lo soporta, recorta la forma a [0, 1], como ya preveía la especificación. Descartadas: coordenadas relativas a la tira completa (cambian todo el sistema y pierden precisión en tiras de decenas de miles de píxeles) y viñetas partidas en trozos enlazados (más estructura, dudas sobre a qué trozo va el texto). |
 | D22 | Licencias: **CC BY 4.0** para el texto de la especificación y la documentación; **MIT o Apache-2.0** (a elección) para esquemas, datos, ejemplos y código. | El texto se puede traducir y adaptar citando la fuente. Lo que se incrusta en software se puede usar en cualquier proyecto, comercial o libre, incluido KOReader (AGPL) y proyectos GPLv2 (vía MIT). Apache-2.0 aporta además cesión de patentes. |
 | D23 | El repositorio está en la cuenta personal **`github.com/Klausus/koma`**, y los esquemas se sirven en `https://klausus.github.io/koma/schema/`. | Es lo más rápido de montar. Mover el proyecto a una organización más adelante reduce el riesgo de depender de una sola persona, aunque obligaría a cambiar los `$id` (aceptable mientras la versión sea 0.x). Se valoró un dominio propio (`koma.klausus.dev`) y se descartó para no añadir configuración. Convive con el sitio personal `klausus.github.io` (sin dominio propio): ese sitio no debe crear una ruta `/koma`. Si algún día recibe un dominio propio, GitHub redirigirá también `klausus.github.io/koma/...` a ese dominio. |
+| D24 | Varios repositorios. **`koma`** (este): especificación, esquemas, datos, ejemplos, pruebas de conformidad, vectores de comportamiento y **validador de referencia**. **`koma-js`**: librería TypeScript e importadores. **`koma-studio`**: editor. **`koma-reader`**: lector. **`koma-koplugin`**: plugin de KOReader. Todos con guion como separador. | El validador es la especificación hecha ejecutable: tiene que cambiar en el mismo PR que ella. Las aplicaciones tienen ciclos propios y no deben arrastrar a la especificación. Los vectores compartidos garantizan que TypeScript y Lua se comporten igual sin compartir código. |
 
 ---
 
@@ -329,28 +330,41 @@ Manga sintético de 200 páginas, con 5 viñetas y 8 textos por página:
 
 Es un plan, no algo cerrado. Se revisará al empezar a programar.
 
-```
-                 ┌───────────────────────────────┐
-                 │  koma-core (TypeScript)       │
-                 │  lectura de ZIP, validación,  │
-                 │  geometría, selección de      │
-                 │  traducción, alias de idioma  │
-                 └──────┬───────────┬────────────┘
-                        │           │
-        ┌───────────────┘           └──────────────┐
-        ▼                                          ▼
-  Editor web (Koma Studio)                 Lector web (PWA)
-  detección de viñetas, OCR,                ├─ escritorio: Tauri
-  traducciones, importadores                └─ móvil: Tauri Mobile o Capacitor
+El proyecto se reparte en varios repositorios (decisión D24):
 
-  Plugin KOReader (Lua, independiente)  ← solo nivel 1 (y nivel 2 si es viable)
-  App nativa Android (solo si hace falta el SDK de BOOX para la tinta electrónica)
+```
+Klausus/koma  ← este repositorio: qué es un archivo Koma correcto
+├─ especificación, esquemas, tabla de alias, ejemplos, hoja de ruta
+├─ pruebas de conformidad (archivos válidos/inválidos + resultado esperado)
+├─ vectores de comportamiento (alias, selección de traducción,
+│  rectángulos, posición en la tira) que comparten TODAS las implementaciones
+└─ validador de referencia (koma-validate: librería + línea de comandos)
+
+Klausus/koma-js  ← librería TypeScript para aplicaciones
+├─ lectura de CBZ en streaming, manifiesto y traducciones
+├─ geometría, selección de traducción, desbordamiento de la tira
+└─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, carpeta de webtoon
+        │
+        ├────────────────────────┐
+        ▼                        ▼
+Klausus/koma-studio        Klausus/koma-reader
+editor web: detección      lector web (PWA)
+de viñetas, OCR,           ├─ escritorio: Tauri
+traducciones               └─ móvil: Tauri Mobile o Capacitor
+
+Klausus/koma-koplugin  ← plugin de KOReader en Lua, independiente
+                          (se instala como carpeta koma.koplugin;
+                          nivel 1, y nivel 2 si es viable)
+
+App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica.
 ```
 
 - **Por qué TypeScript y web primero:**
   - el editor va a ser web de todas formas;
   - una sola librería sirve al editor, al lector web, al escritorio y al móvil;
-  - el validador y los importadores se comparten.
+  - los importadores se comparten entre el editor y el lector.
+- **Por qué el validador va en este repositorio:** es la especificación hecha ejecutable. Un cambio de formato es un único PR que toca a la vez la especificación, el esquema, el validador y las pruebas. Separarlos permitiría que se desincronizaran, que es lo que le pasó a ACBF.
+- **Por qué las pruebas compartidas:** la librería TypeScript y el plugin en Lua ejecutan los mismos vectores (entrada → resultado esperado), así se comportan igual sin compartir código. Es el modelo de CommonMark y JSON Schema.
 - **Alternativa descartada por ahora:** un núcleo en Rust compilado a WASM y a nativo. Es más limpio, pero bastante más trabajo para un proyecto que empieza pequeño. Se puede reconsiderar si el rendimiento lo pide.
 - **KOReader:** plugin en Lua puro que lee `koma.json` y hace zoom al rectángulo contenedor de cada viñeta. *Pendiente de verificar:* el parser JSON nativo de KOReader y cómo encaja con su zoom de viñeta actual.
 - **Detección automática en el editor:** candidatos como Kumiko (viñetas), detectores de bocadillos y OCR de manga (al estilo de Mokuro o manga-ocr). Todo pasa por el `readingDirection` de la obra.
@@ -376,15 +390,22 @@ Es un plan, no algo cerrado. Se revisará al empezar a programar.
 - [x] Repositorio git local con el primer commit (autor `Klausus <koma@klausus.dev>`).
 - [x] Publicado: repositorio público https://github.com/Klausus/koma, con GitHub Pages sirviendo los esquemas en la URL de sus `$id` (https://klausus.github.io/koma/schema/).
 
-### Fase 1: validador y librería
+### Fase 1a: validador y pruebas (este repositorio)
 
-- [ ] `koma-core` en TypeScript: lectura de CBZ en streaming, carga del manifiesto y las traducciones, geometría (rectángulos contenedores) y selección de traducción.
-- [ ] Validador: los dos esquemas + reglas S1–S21, con corrección automática (alias, mayúsculas, decimales).
-- [ ] Línea de comandos: `koma validate`, `koma fix`, `koma info`.
-- [ ] Batería de pruebas con archivos válidos e inválidos, y CI que valide la especificación, los esquemas y los ejemplos en cada cambio.
+- [ ] Validador de referencia `koma-validate`: los dos esquemas + reglas S1–S23, sobre un `koma.json` suelto, una carpeta o un CBZ.
+- [ ] Pruebas de conformidad: archivos válidos e inválidos con el resultado esperado (qué reglas fallan).
+- [ ] Vectores de comportamiento: alias e idiomas, selección de traducción, rectángulos contenedores, posición en la tira.
+- [ ] CI: en cada cambio, validar los esquemas, los ejemplos y las pruebas de conformidad.
+- [ ] Corrección automática (`koma-validate --fix`): alias, mayúsculas, decimales.
 - [ ] Ejemplos con imágenes reales de cómics de licencia libre (CC).
 
-### Fase 2: importadores
+### Fase 1b: librería `koma-js` (repositorio aparte)
+
+- [ ] Lectura de CBZ en streaming, carga del manifiesto y las traducciones.
+- [ ] Geometría, selección de traducción y desbordamiento de la tira, pasando los vectores de este repositorio.
+- [ ] Línea de comandos `koma info`.
+
+### Fase 2: importadores (en `koma-js`)
 
 - [ ] ACBF → Koma (incluida la etiqueta no estándar `<reading-direction>`).
 - [ ] Divina → Koma (incluido lo que solo existe en el reproductor).
@@ -392,7 +413,7 @@ Es un plan, no algo cerrado. Se revisará al empezar a programar.
 - [ ] Mokuro → Koma (regiones de texto + texto japonés), si es viable.
 - [ ] Carpeta de imágenes de webtoon → Koma `scrolled`, con recorte de los tramos en el espacio entre viñetas.
 
-### Fase 3: editor web (Koma Studio)
+### Fase 3: editor web (`koma-studio`)
 
 - [ ] Abrir un CBZ, dibujar y editar viñetas y regiones (rectángulo, elipse, polígono).
 - [ ] Detección automática de viñetas y bocadillos según la dirección de lectura; el usuario solo corrige.
@@ -402,7 +423,7 @@ Es un plan, no algo cerrado. Se revisará al empezar a programar.
 - [ ] Modo tira vertical: ver la tira completa, y cortar o volver a cortar los tramos entre viñetas.
 - [ ] Exportar CBZ y paquetes de traducción externos.
 
-### Fase 4: lectores
+### Fase 4: lectores (`koma-reader`, `koma-koplugin`)
 
 - [ ] Lector web (PWA): niveles 1 y 2, traducción automática opcional.
 - [ ] Escritorio (Tauri) y móvil (Tauri Mobile o Capacitor).
