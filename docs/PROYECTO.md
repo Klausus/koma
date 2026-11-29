@@ -374,7 +374,7 @@ Es un plan, no algo cerrado. Se revisará al empezar a programar.
 - [x] URL pública de los esquemas: `https://klausus.github.io/koma/schema/...`, en el repositorio `github.com/Klausus/koma`.
 - [x] Guía de contribución y proceso para cambiar el formato ([`CONTRIBUTING.md`](../CONTRIBUTING.md)), y registro de cambios ([`CHANGELOG.md`](../CHANGELOG.md)).
 - [x] Repositorio git local con el primer commit (autor `Klausus <koma@klausus.dev>`).
-- [ ] Publicar: crear el repositorio público `Klausus/koma`, subir la rama `main` y activar GitHub Pages para que los esquemas se sirvan en la URL de sus `$id`.
+- [x] Publicado: repositorio público https://github.com/Klausus/koma, con GitHub Pages sirviendo los esquemas en la URL de sus `$id` (https://klausus.github.io/koma/schema/).
 
 ### Fase 1: validador y librería
 
