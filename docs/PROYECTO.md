@@ -413,11 +413,11 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 
 ### Fase 2: importadores (en `koma-js`)
 
-Hechos en `koma-js` 0.1.0: el primero de la lista (`koma import`), validado con `koma-validate` en sus pruebas.
+Hechos en `koma-js` 0.1.0, validados con `koma-validate` en sus pruebas: carpetas/CBZ/CBR sin `koma.json` (`koma import`) y el índice desde `ComicInfo.xml`.
 
 - [ ] ACBF → Koma (incluida la etiqueta no estándar `<reading-direction>`).
 - [ ] Divina → Koma (incluido lo que solo existe en el reproductor).
-- [ ] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`).
+- [x] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`, con ids estables `ch-<n>`), dentro del importador de `koma-js`.
 - [ ] Mokuro → Koma (regiones de texto + texto japonés), si es viable.
 - [x] Carpeta de imágenes, CBZ o CBR sin `koma.json`, de cómic o manga → Koma `paged`, eligiendo la dirección de lectura: izquierda a derecha (`ltr`) o derecha a izquierda (`rtl`). **El CBR es solo una entrada del importador**: se convierte a CBZ con `koma.json`, porque Koma exige `.cbz` (spec §2.1). Nunca se escribe un CBR con datos Koma, y los lectores Koma no tienen que saber abrir CBR. Para descomprimir RAR conviene una librería de licencia libre, como libarchive (BSD), en lugar de `unrar`, cuya licencia no es de código abierto. Páginas en orden natural de nombre, `width`/`height` leídos de las imágenes, `readingDirection` deducida de `ComicInfo.xml` si existe (`<Manga>YesAndRightToLeft</Manga>`), y dobles páginas detectadas por proporción (imagen más ancha que alta → `spread: true`).
 - [ ] Carpeta de imágenes de webtoon → Koma `scrolled`, con recorte de los tramos en el espacio entre viñetas.
