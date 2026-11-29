@@ -1,0 +1,8 @@
+{
+  "description": "El fichero de traducción declara otro id que el manifiesto.",
+  "valid": false,
+  "errors": [
+    "S9"
+  ],
+  "warnings": []
+}

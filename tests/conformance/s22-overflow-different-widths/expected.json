@@ -1,0 +1,8 @@
+{
+  "description": "Desbordamiento con tramos de distinto ancho: S22 pasa a ser error.",
+  "valid": false,
+  "errors": [
+    "S22"
+  ],
+  "warnings": []
+}

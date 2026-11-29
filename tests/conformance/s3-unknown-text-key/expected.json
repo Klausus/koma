@@ -1,0 +1,8 @@
+{
+  "description": "Una traducción tiene texto para una región que no existe.",
+  "valid": false,
+  "errors": [
+    "S3"
+  ],
+  "warnings": []
+}

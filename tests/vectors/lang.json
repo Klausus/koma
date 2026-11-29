@@ -1,0 +1,25 @@
+{
+  "description": "Normalización de etiquetas de idioma (spec §4.4.1 y §4.4.2). 'canonical' es la forma canónica con alias aplicados; 'suspicious' indica si debe generar el aviso S20.",
+  "cases": [
+    { "input": "es-ES", "canonical": "es-ES", "suspicious": false },
+    { "input": "es-419", "canonical": "es-419", "suspicious": false },
+    { "input": "es-LA", "canonical": "es-419", "suspicious": false },
+    { "input": "es-la", "canonical": "es-419", "suspicious": false },
+    { "input": "ES-mx", "canonical": "es-MX", "suspicious": false },
+    { "input": "pt-br", "canonical": "pt-BR", "suspicious": false },
+    { "input": "pt-Br", "canonical": "pt-BR", "suspicious": false },
+    { "input": "en-us", "canonical": "en-US", "suspicious": false },
+    { "input": "en-UK", "canonical": "en-GB", "suspicious": false },
+    { "input": "jp", "canonical": "ja", "suspicious": false },
+    { "input": "jp-JP", "canonical": "ja-JP", "suspicious": false },
+    { "input": "CN", "canonical": "zh", "suspicious": false },
+    { "input": "zh-hant-tw", "canonical": "zh-Hant-TW", "suspicious": false },
+    { "input": "ua", "canonical": "uk", "suspicious": false },
+    { "input": "br", "canonical": "br", "suspicious": true },
+    { "input": "BR", "canonical": "br", "suspicious": true },
+    { "input": "br-FR", "canonical": "br-FR", "suspicious": false },
+    { "input": "kr", "canonical": "kr", "suspicious": true },
+    { "input": "se", "canonical": "se", "suspicious": true },
+    { "input": "ko", "canonical": "ko", "suspicious": false }
+  ]
+}

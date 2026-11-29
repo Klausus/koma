@@ -1,0 +1,8 @@
+{
+  "description": "Fuera de scrolled, y + h > 1 aunque cada valor sea ≤ 1 (el esquema no lo ve).",
+  "valid": false,
+  "errors": [
+    "S7"
+  ],
+  "warnings": []
+}

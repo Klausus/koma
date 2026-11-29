@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Herramientas
+
+- Validador de referencia `koma-validate` (`validator/`): esquemas + reglas S1–S23 sobre CBZ, carpetas o `koma.json`, con manifiesto y traducciones externos.
+- Batería de conformidad (`tests/conformance/`) y vectores de comportamiento (`tests/vectors/`) para cualquier implementación.
+- Integración continua con GitHub Actions.
+
 ### 0.1 (borrador inicial): 2026-11-29
 
 Primera versión del perfil core.

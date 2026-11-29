@@ -1,0 +1,8 @@
+{
+  "description": "Una elipse empieza a la izquierda del borde (cx − rx < 0).",
+  "valid": false,
+  "errors": [
+    "S7"
+  ],
+  "warnings": []
+}

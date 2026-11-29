@@ -1,0 +1,8 @@
+{
+  "description": "Coordenada con más de 4 decimales.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S17"
+  ]
+}

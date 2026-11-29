@@ -1,0 +1,14 @@
+{
+  "koma": "0.1",
+  "id": "es-ES",
+  "lang": "es-ES",
+  "source": {
+    "type": "human",
+    "from": "ja"
+  },
+  "texts": {
+    "p1-t1": "Hola",
+    "p2-t1": "BUM"
+  },
+  "x-notes": "ok"
+}

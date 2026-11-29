@@ -1,0 +1,8 @@
+{
+  "description": "Etiqueta pt-br en minúsculas en un título.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S19"
+  ]
+}

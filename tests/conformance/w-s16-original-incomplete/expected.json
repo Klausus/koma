@@ -1,0 +1,8 @@
+{
+  "description": "La traducción rotulada en la imagen no tiene texto para todas las regiones.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S16"
+  ]
+}

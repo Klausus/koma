@@ -1,0 +1,8 @@
+{
+  "description": "El orden de páginas no sigue el orden natural de los nombres.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S12"
+  ]
+}

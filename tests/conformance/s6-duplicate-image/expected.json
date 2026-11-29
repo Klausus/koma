@@ -1,0 +1,8 @@
+{
+  "description": "Dos páginas usan la misma imagen.",
+  "valid": false,
+  "errors": [
+    "S6"
+  ],
+  "warnings": []
+}

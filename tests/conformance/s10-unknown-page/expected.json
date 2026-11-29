@@ -1,0 +1,8 @@
+{
+  "description": "Una entrada del índice acaba en una página que no existe.",
+  "valid": false,
+  "errors": [
+    "S10"
+  ],
+  "warnings": []
+}

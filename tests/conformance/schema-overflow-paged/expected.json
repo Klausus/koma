@@ -1,0 +1,8 @@
+{
+  "description": "Coordenada vertical mayor que 1 fuera de layout scrolled.",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

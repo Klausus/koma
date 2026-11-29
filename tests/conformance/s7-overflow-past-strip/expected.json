@@ -1,0 +1,8 @@
+{
+  "description": "Una forma de la tira pasa del final del último tramo.",
+  "valid": false,
+  "errors": [
+    "S7"
+  ],
+  "warnings": []
+}

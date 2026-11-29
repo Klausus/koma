@@ -1,0 +1,8 @@
+{
+  "description": "Etiqueta br suelta: bretón, pero suele querer decir pt-BR.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S20"
+  ]
+}

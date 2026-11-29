@@ -392,10 +392,11 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 
 ### Fase 1a: validador y pruebas (este repositorio)
 
-- [ ] Validador de referencia `koma-validate`: los dos esquemas + reglas S1–S23, sobre un `koma.json` suelto, una carpeta o un CBZ.
-- [ ] Pruebas de conformidad: archivos válidos e inválidos con el resultado esperado (qué reglas fallan).
-- [ ] Vectores de comportamiento: alias e idiomas, selección de traducción, rectángulos contenedores, posición en la tira.
-- [ ] CI: en cada cambio, validar los esquemas, los ejemplos y las pruebas de conformidad.
+- [x] Validador de referencia `koma-validate` ([`validator/`](../validator/)): los dos esquemas + reglas S1–S23, sobre un `koma.json` suelto, una carpeta o un CBZ (con sus ficheros externos).
+- [x] Pruebas de conformidad ([`tests/conformance/`](../tests/conformance/)): 35 casos válidos e inválidos con el resultado esperado, más casos de CBZ construidos en memoria.
+- [x] Vectores de comportamiento ([`tests/vectors/`](../tests/vectors/)): alias e idiomas, rectángulos contenedores, posición en la tira.
+- [ ] Vectores de selección de traducción: pendientes de decidir los datos de herencia regional ([§14, "Preguntas abiertas"](#14-preguntas-abiertas)).
+- [x] CI con GitHub Actions: en cada cambio, comprobación de tipos, conformidad, vectores, CBZ y ejemplos.
 - [ ] Corrección automática (`koma-validate --fix`): alias, mayúsculas, decimales.
 - [ ] Ejemplos con imágenes reales de cómics de licencia libre (CC).
 
@@ -467,6 +468,7 @@ Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras
 5. **Regiones que solo usa una traducción.** En 0.1 el manifiesto contiene la unión de todas. ¿Basta?
 6. **KOReader:** comprobar su parser JSON nativo, su zoom de viñeta actual y el rendimiento real en un Kobo o PocketBook.
 7. **Traducciones de la portada y otros textos fuera de `texts`** (título en la portada rotulada, créditos...). ¿Basta con tratarlos como regiones `sign` o `caption`?
+8. **Datos de herencia regional para elegir traducción** (spec §6.3). La especificación cita los *parent locales* de CLDR, pero el plugin de KOReader no puede incluir CLDR entero, y sin datos comunes las implementaciones elegirían distinto. Propuesta: una tabla mínima normativa en `spec/data/` (por ejemplo `es-MX` → `es-419` → `es`), con sus vectores de selección.
 
 ---
 

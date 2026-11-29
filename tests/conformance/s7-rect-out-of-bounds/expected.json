@@ -1,0 +1,8 @@
+{
+  "description": "Un rectángulo se sale por la derecha (x + w > 1).",
+  "valid": false,
+  "errors": [
+    "S7"
+  ],
+  "warnings": []
+}

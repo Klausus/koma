@@ -1,0 +1,8 @@
+{
+  "description": "Una entrada del índice reutiliza el id de una página.",
+  "valid": false,
+  "errors": [
+    "S1"
+  ],
+  "warnings": []
+}

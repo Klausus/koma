@@ -1,0 +1,8 @@
+{
+  "description": "Polígono en forma de lazo que se cruza consigo mismo.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S14"
+  ]
+}

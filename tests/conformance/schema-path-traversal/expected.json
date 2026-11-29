@@ -1,0 +1,8 @@
+{
+  "description": "Ruta de imagen que sale del archivo.",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

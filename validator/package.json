@@ -1,0 +1,32 @@
+{
+  "name": "koma-validate",
+  "version": "0.1.0",
+  "description": "Validador de referencia de archivos Koma (koma.json, carpetas y CBZ)",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "koma-validate": "src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "examples": "node src/cli.ts --manifest-only ../examples/minimal ../examples/chapter ../examples/manga-rtl ../examples/webtoon"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fflate": "^0.8.3",
+    "image-size": "^2.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

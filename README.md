@@ -38,6 +38,8 @@ mi-tomo.cbz
 | [`spec/koma-0.1.md`](spec/koma-0.1.md) | Especificación del perfil core (borrador) |
 | [`schema/koma-0.1.schema.json`](schema/koma-0.1.schema.json) | JSON Schema del manifiesto `koma.json` |
 | [`schema/koma-translation-0.1.schema.json`](schema/koma-translation-0.1.schema.json) | JSON Schema de los ficheros de traducción |
+| [`validator/`](validator/) | Validador de referencia `koma-validate` (esquemas + reglas S1–S23 sobre CBZ, carpetas o `koma.json`) |
+| [`tests/`](tests/) | Batería de conformidad y vectores de comportamiento, comunes a todas las implementaciones |
 | [`spec/data/lang-aliases-0.1.json`](spec/data/lang-aliases-0.1.json) | Tabla normativa de alias de idioma (`es-LA` → `es-419`, `jp` → `ja`...) |
 | [`examples/minimal/`](examples/minimal/koma.json) | Mínimo: una página con viñetas |
 | [`examples/chapter/`](examples/chapter/koma.json) | Capítulo suelto de una obra en curso |

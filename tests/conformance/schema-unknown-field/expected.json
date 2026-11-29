@@ -1,0 +1,8 @@
+{
+  "description": "Campo con errata (panlels): el esquema es estricto.",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

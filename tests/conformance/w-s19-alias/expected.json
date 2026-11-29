@@ -1,0 +1,8 @@
+{
+  "description": "Etiqueta es-LA (alias de es-419) en el manifiesto y en el fichero.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S19"
+  ]
+}

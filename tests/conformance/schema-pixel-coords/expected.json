@@ -1,0 +1,8 @@
+{
+  "description": "Coordenadas en píxeles en lugar de normalizadas.",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,8 @@
+{
+  "description": "koma.json con BOM UTF-8 (spec §2.1).",
+  "valid": false,
+  "errors": [
+    "JSON"
+  ],
+  "warnings": []
+}

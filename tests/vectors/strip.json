@@ -1,0 +1,10 @@
+{
+  "description": "Posición vertical en la tira (spec §6.5.1): inicio de la página ancla + y × su altura, con todos los tramos escalados al ancho del primero. Resultado en píxeles de ese ancho común. Tolerancia: 1e-6.",
+  "cases": [
+    { "pages": [{ "width": 800, "height": 3200 }, { "width": 800, "height": 3200 }], "page": 0, "y": 0.5, "stripY": 1600 },
+    { "pages": [{ "width": 800, "height": 3200 }, { "width": 800, "height": 3200 }], "page": 0, "y": 1.15, "stripY": 3680 },
+    { "pages": [{ "width": 800, "height": 3200 }, { "width": 800, "height": 3200 }], "page": 1, "y": 0.25, "stripY": 4000 },
+    { "pages": [{ "width": 800, "height": 3200 }, { "width": 1000, "height": 4000 }], "page": 1, "y": 0.5, "stripY": 4800 },
+    { "pages": [{ "width": 800, "height": 2000 }, { "width": 800, "height": 1000 }, { "width": 800, "height": 3000 }], "page": 2, "y": 0, "stripY": 3000 }
+  ]
+}

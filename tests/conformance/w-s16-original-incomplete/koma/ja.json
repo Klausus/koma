@@ -1,0 +1,12 @@
+{
+  "koma": "0.1",
+  "id": "ja",
+  "lang": "ja",
+  "writingMode": "vertical-rl",
+  "source": {
+    "type": "original"
+  },
+  "texts": {
+    "p1-t1": "こんにちは"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Un texto apunta a una viñeta de otra página.",
+  "valid": false,
+  "errors": [
+    "S2"
+  ],
+  "warnings": []
+}

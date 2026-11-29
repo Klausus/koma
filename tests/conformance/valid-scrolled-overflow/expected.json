@@ -1,0 +1,6 @@
+{
+  "description": "Tira vertical con una viñeta que desborda al tramo siguiente (spec §6.5.1).",
+  "valid": true,
+  "errors": [],
+  "warnings": []
+}

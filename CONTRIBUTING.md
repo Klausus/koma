@@ -38,7 +38,7 @@ En Koma rige una regla por encima de todas: **si algo no está en la especificac
    - el registro de decisiones de [`docs/PROYECTO.md`](docs/PROYECTO.md) (§9), si es una decisión de diseño.
 
    Un PR que cambie la especificación sin el esquema y los ejemplos, o al revés, no se acepta.
-4. **Validación.** Todos los ejemplos válidos deben pasar los esquemas y las reglas semánticas, y los inválidos deben fallar. Cuando exista la integración continua, lo comprobará automáticamente.
+4. **Validación.** Todos los ejemplos válidos deben pasar los esquemas y las reglas semánticas, y los casos inválidos deben fallar con las reglas esperadas. Si el cambio añade o modifica una regla, actualiza también el validador (`validator/src/rules.ts`) y añade casos en [`tests/conformance/`](tests/conformance/). Compruébalo con `npm test` dentro de `validator/`. La integración continua lo repite en cada PR.
 
 ### Principios que todo cambio debe respetar
 

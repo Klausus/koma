@@ -1,0 +1,8 @@
+{
+  "description": "Dos entradas del índice se solapan.",
+  "valid": false,
+  "errors": [
+    "S10"
+  ],
+  "warnings": []
+}

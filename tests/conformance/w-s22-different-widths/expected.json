@@ -1,0 +1,8 @@
+{
+  "description": "Tramos de distinto ancho sin desbordamiento: solo aviso.",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S22"
+  ]
+}
