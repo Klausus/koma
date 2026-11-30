@@ -338,8 +338,11 @@
       "type": "object",
       "properties": {
         "background": {
-          "description": "Relleno de la forma para tapar el rotulado original.",
-          "$ref": "#/$defs/color"
+          "description": "Relleno de la forma para tapar el rotulado original. \"none\": sin relleno, el texto se pinta sobre la imagen.",
+          "oneOf": [
+            { "$ref": "#/$defs/color" },
+            { "const": "none" }
+          ]
         },
         "color": { "$ref": "#/$defs/color" }
       },

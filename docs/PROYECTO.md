@@ -415,7 +415,7 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 
 Hechos en `koma-js` 0.1.0, validados con `koma-validate` en sus pruebas: carpetas/CBZ/CBR sin `koma.json` (`koma import`), el índice desde `ComicInfo.xml` y el webtoon con detección de viñetas.
 
-- [x] ACBF → Koma (`koma import` lo reconoce solo), incluida la etiqueta no estándar `<reading-direction>`. Probado en local con *Craphound*, el ejemplo oficial de ACBF (licencia no comercial, no incluido): 151 viñetas y 546 zonas de texto en dos idiomas, válido sin avisos. Reveló un hueco de la especificación: el texto sin fondo (pregunta abierta nº 8).
+- [x] ACBF → Koma (`koma import` lo reconoce solo), incluida la etiqueta no estándar `<reading-direction>`. Probado en local con *Craphound*, el ejemplo oficial de ACBF (licencia no comercial, no incluido): 151 viñetas y 546 zonas de texto en dos idiomas, válido sin avisos. Reveló un hueco de la especificación, ya resuelto: el texto sin fondo (`style.background: "none"`).
 - [ ] Divina → Koma (incluido lo que solo existe en el reproductor).
 - [x] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`, con ids estables `ch-<n>`), dentro del importador de `koma-js`.
 - [ ] Mokuro → Koma (regiones de texto + texto japonés), si es viable.
@@ -477,7 +477,6 @@ Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras
 5. **Regiones que solo usa una traducción.** En 0.1 el manifiesto contiene la unión de todas. ¿Basta?
 6. **KOReader:** comprobar su parser JSON nativo, su zoom de viñeta actual y el rendimiento real en un Kobo o PocketBook.
 7. **Traducciones de la portada y otros textos fuera de `texts`** (título en la portada rotulada, créditos...). ¿Basta con tratarlos como regiones `sign` o `caption`?
-8. **Texto sin fondo** (onomatopeyas pintadas directamente sobre el dibujo). `style.background` no puede expresar "sin fondo". Lo reveló el importador de ACBF (`transparent="true"`). Ver spec, Apéndice C.
 
 ---
 

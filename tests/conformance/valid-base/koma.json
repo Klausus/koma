@@ -123,6 +123,10 @@
             "y": 0.4,
             "w": 0.2,
             "h": 0.1
+          },
+          "style": {
+            "background": "none",
+            "color": "#FFFFFF"
           }
         }
       ]

@@ -1,0 +1,8 @@
+{
+  "description": "style.background solo admite un color #RRGGBB o \"none\" (no valores CSS como transparent).",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

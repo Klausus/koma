@@ -329,10 +329,12 @@ Para valores propios se usa el prefijo `x-` (`x-telepathy`). Los lectores **DEBE
 
 | Campo | Por defecto | Descripción |
 |---|---|---|
-| `background` | `#FFFFFF` | Color con el que se rellena la forma antes de pintar el texto, para tapar el rotulado original. |
+| `background` | `#FFFFFF` | Color con el que se rellena la forma antes de pintar el texto, para tapar el rotulado original. `"none"`: no se rellena y el texto se pinta directamente sobre la imagen (onomatopeyas, texto sobre el dibujo). |
 | `color` | `#000000` | Color del texto. |
 
 Tipografía, tamaño, ajuste de líneas y alineación **los decide el lector**, a partir de `kind` y `writingMode`.
+
+Con `background: "none"` el rotulado original sigue visible debajo. El lector **PUEDE** añadir un contorno o un halo de otro color para que el texto se lea sobre el dibujo.
 
 ---
 
@@ -446,7 +448,7 @@ La selección usa la tabla normativa [`spec/data/lang-fallback-0.1.json`](data/l
 - Si la traducción activa tiene `lettering: "image"`, el lector muestra las imágenes tal cual.
 - Si tiene `lettering: "text"`, para cada región de `texts`:
   - **si la traducción tiene texto para ella**:
-    1. rellena la forma con `style.background`;
+    1. rellena la forma con `style.background` (salvo si es `"none"`);
     2. pinta el texto dentro de la forma, ajustando el tamaño para que no se salga, con su `writingMode` y `rotation`.
   - **si no tiene texto**: la región se deja como está, y se ve el rotulado original.
 
@@ -618,7 +620,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | Zonas con el mismo `points` en varias capas | Una sola región, con el texto de cada idioma. Las zonas que solo existen en un idioma son regiones propias. |
 | `<title lang>` de página | Entradas de `contents`, desde esa página hasta la anterior a la siguiente con título. La portada, si va antes, es una entrada `cover`. |
 | `<coverpage>` | Página `p0`, para que el índice pueda usar el id `cover`. |
-| `transparent="true"` | Sin `style.background`. Koma 0.1 no puede expresar "sin fondo" (ver Apéndice C). |
+| `transparent="true"` | `style.background: "none"`. |
 
 ### Divina → Koma
 
@@ -644,4 +646,3 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 3. **Huellas de las imágenes** (`sha256`) en los manifiestos y paquetes externos, para detectar que el CBZ ya no coincide (por ejemplo, otra edición con distinta paginación).
 4. Si hace falta un orden de lectura de textos **por viñeta** además del orden global de la página.
 5. **Traducciones que redibujan regiones distintas.** Por ejemplo, una edición que reescribe un cartel que la otra deja en japonés. En 0.1, el manifiesto debe incluir la unión de todas las regiones. ¿Basta con eso?
-6. **Texto sin fondo.** `style.background` solo admite un color, y si falta el lector rellena de blanco (§4.7). No hay forma de indicar "pinta el texto directamente sobre la imagen", que ACBF expresa con `transparent="true"` y que es habitual en onomatopeyas. ¿Un valor `"none"`?
