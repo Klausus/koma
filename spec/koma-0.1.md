@@ -665,6 +665,18 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `vertical`, `font_size`, `lines_coords` | No se usan: el texto ya está rotulado en la imagen y el lector decide cómo pintarlo. |
 | Páginas sin entrada en el `.mokuro` | Se importan sin textos, con aviso. |
 
+### PanelReader → Koma
+
+[PanelReader](https://github.com/Kaito0/panelreader.koplugin) es un plugin de KOReader que lee las viñetas de un JSON junto al cómic. Su formato es un subconjunto de Koma.
+
+| PanelReader | Koma |
+|---|---|
+| `<nombre>.json` junto al CBZ, CBR o carpeta (sus scripts lo dejan en `panel_result/`) | Manifiesto del CBZ resultante. |
+| `reading_direction` | `metadata.readingDirection` |
+| `pages[]` con `page` (desde 1), `image` y `panels` | Página con el nombre de `image` o, si no lo trae, la `page`-ésima en orden natural (el orden de KOReader). También se aceptan `pages` como diccionario (por nombre o por número) y una lista `panels` suelta (primera página). |
+| `panels[]` `{x, y, w, h}` (0–1) | `panels[]` con `rect`, en el mismo orden (es el orden de lectura). Se recortan al borde de la página. |
+| Índice con `chapters[]` (`name`, `total_pages`, `json_file`) | Un JSON por capítulo, con las páginas numeradas dentro de cada uno. Cada capítulo es una entrada de `contents`, con tipo y número deducidos de su nombre. |
+
 ### PDF → Koma
 
 Muchos cómics se distribuyen en PDF cuyas páginas son imágenes. El PDF solo es una entrada: el resultado es un CBZ.
