@@ -1,9 +1,13 @@
 // Casos que necesitan un CBZ de verdad (imágenes, ComicInfo.xml, ficheros externos).
 // Los CBZ se construyen en memoria con cabeceras PNG mínimas de tamaño conocido.
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { strToU8, zipSync } from 'fflate';
-import { openCbzBytes, validatePackage } from '../src/index.ts';
+import { strToU8, unzipSync, zipSync } from 'fflate';
+import { openCbz, openCbzBytes, validatePackage } from '../src/index.ts';
+import { writeStoredZip } from '../src/write.ts';
 
 /** Cabecera PNG mínima (firma + IHDR): suficiente para leer el tamaño. */
 function png(width: number, height: number): Uint8Array {
@@ -90,4 +94,28 @@ test('CBZ sin koma.json: es un CBZ normal', () => {
   const r = validatePackage(openCbzBytes(cbz({ '001.png': png(10, 10) }), 'normal.cbz'));
   assert.equal(r.valid, false);
   assert.equal(r.issues[0].rule, 'JSON');
+});
+
+// --- Lectura bajo demanda (el CBZ no se carga entero) ---
+
+test('imágenes grandes comprimidas: el tamaño se lee del principio de la entrada', () => {
+  // PNG de 300 KB comprimido: para el tamaño basta con descomprimir el principio.
+  const big = new Uint8Array(300_000).map((_, i) => (i * 13) % 256);
+  big.set(png(1000, 1500));
+  const bytes = zipSync({ 'koma.json': [strToU8(JSON.stringify(manifest())), {}], 'koma/es.json': [strToU8(JSON.stringify(es)), {}], '001.png': [big, { level: 9 }], '002.png': [png(1000, 1500), { level: 0 }] });
+  assert.deepEqual(validatePackage(openCbzBytes(bytes, 'grande.cbz')).issues, []);
+  const landscape = big.slice();
+  landscape.set(png(1500, 1000));
+  const wrong = zipSync({ 'koma.json': strToU8(JSON.stringify(manifest())), 'koma/es.json': strToU8(JSON.stringify(es)), '001.png': [landscape, { level: 9 }], '002.png': png(1000, 1500) });
+  assert.deepEqual(rules(validatePackage(openCbzBytes(wrong, 'mal.cbz')), 'warning'), ['S15'], 'proporción real distinta de la declarada');
+});
+
+test('CBZ con ZIP64 (archivos de más de 4 GiB o con muchas entradas)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'koma-zip64-'));
+  const path = join(dir, 'tomo.cbz');
+  const files: Record<string, Uint8Array> = { 'koma.json': strToU8(JSON.stringify(manifest())), 'koma/es.json': strToU8(JSON.stringify(es)), '001.png': png(1000, 1500), '002.png': png(1000, 1500) };
+  writeStoredZip(path, Object.keys(files), (n) => files[n], { forceZip64: true });
+  assert.deepEqual(validatePackage(openCbz(path)).issues, []);
+  // Otra implementación lo lee igual.
+  assert.deepEqual(Object.keys(unzipSync(readFileSync(path))).sort(), Object.keys(files).sort());
 });

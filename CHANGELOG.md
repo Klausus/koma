@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Integración continua con GitHub Actions.
 - Ejemplo con imágenes reales `examples/peppercarrot-ep01` (Pepper&Carrot, CC BY 4.0) y su generador `tools/peppercarrot/build_example.py`.
 - Ejemplo de tira vertical `examples/peppercarrot-ep01-webtoon` (obra derivada), con desbordamiento real, y su generador `tools/peppercarrot/build_webtoon.py`.
+- `koma-validate` lee los CBZ bajo demanda (lector ZIP propio, con ZIP64): ya no los carga enteros en memoria ni tiene el límite de 2 GiB. El tamaño de cada imagen se lee de su principio, también en entradas comprimidas. Con un CBZ de 476 MB: de 1,5 GB de memoria a 76 MB. `--fix` escribe la copia corregida entrada a entrada.
 - `koma-validate --fix` (y `--dry-run`): corrige BOM, etiquetas de idioma (S19) y decimales (S17) con ediciones puntuales, sin reformatear. Un CBZ nunca se modifica: se genera `<nombre>.fixed.cbz`.
 
 ### Especificación

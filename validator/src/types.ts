@@ -1,3 +1,5 @@
+import type { ZipFile } from './zip.ts';
+
 export type Level = 'error' | 'warning';
 
 /** Un problema encontrado. `rule` es `JSON`, `SCHEMA` o una regla semántica `S1`–`S23` (spec §7). */
@@ -25,6 +27,8 @@ export interface Package {
   manifest: Uint8Array | undefined;
   /** Lee un fichero del paquete (ruta relativa a la raíz del ZIP o de la carpeta). */
   read(path: string): Uint8Array | undefined;
+  /** Opcional: los primeros `n` bytes de un fichero (para la cabecera de las imágenes). */
+  readHead?(path: string, n: number): Uint8Array | undefined;
   /** Lista de ficheros del paquete, si se conoce. */
   files: Set<string>;
   /** No hay imágenes de página disponibles: se omiten S5 (imágenes), S13 y S15. */
@@ -35,5 +39,5 @@ export interface Package {
   /** De dónde viene el paquete; lo usa --fix para escribir los cambios. */
   origin?:
     | { kind: 'dir'; dir: string }
-    | { kind: 'cbz'; path: string; entries: Record<string, Uint8Array>; manifestExternal: boolean };
+    | { kind: 'cbz'; path: string; zip: ZipFile; manifestExternal: boolean };
 }

@@ -64,14 +64,18 @@ export function validatePackage(pkg: Package): Result {
     manifestOnly: pkg.manifestOnly,
     comicInfo: pkg.comicInfo,
     imageSize: (path) => {
-      const raw = pkg.read(path);
-      if (!raw) return undefined;
-      try {
-        const { width, height } = imageSize(raw);
-        return width && height ? { width, height } : undefined;
-      } catch {
-        return undefined;
+      // Primero solo el principio de la imagen (64 KB, luego 1 MB); entera si no basta.
+      const attempts = pkg.readHead ? [64 * 1024, 1024 * 1024, Infinity] : [Infinity];
+      for (const n of attempts) {
+        const raw = n === Infinity ? pkg.read(path) : pkg.readHead!(path, n);
+        if (!raw) return undefined;
+        try {
+          const { width, height } = imageSize(raw);
+          if (width && height) return { width, height };
+        } catch { /* faltan bytes o no es una imagen: se prueba con más */ }
+        if (raw.length < n && n !== Infinity) return undefined;
       }
+      return undefined;
     },
   }));
   return done();

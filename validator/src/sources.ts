@@ -1,7 +1,7 @@
 // Apertura de paquetes Koma: carpeta, koma.json suelto o CBZ (con manifiesto y traducciones externos).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
-import { unzipSync } from 'fflate';
+import { bytesSource, fileSource, ZipFile, type ByteSource } from './zip.ts';
 import type { Package } from './types.ts';
 
 export interface OpenOptions {
@@ -48,7 +48,7 @@ export function openDirectory(dir: string, opts: OpenOptions = {}, manifestName 
 }
 
 export function openCbz(path: string, opts: OpenOptions = {}): Package {
-  return openCbzBytes(new Uint8Array(readFileSync(path)), path, opts, sidecars(path));
+  return openCbzSource(fileSource(path), path, opts, sidecars(path));
 }
 
 /** Abre un CBZ ya cargado en memoria. `sidecar` aporta los ficheros externos encontrados junto al CBZ. */
@@ -58,30 +58,31 @@ export function openCbzBytes(
   opts: OpenOptions = {},
   sidecar: { manifest?: { file: string; raw: Uint8Array }; translations: { file: string; raw: Uint8Array }[] } = { translations: [] },
 ): Package {
-  let count = 0;
-  let total = 0;
-  const entries = unzipSync(bytes, {
-    filter: (f) => {
-      count += 1;
-      total += f.originalSize;
-      if (count > MAX_ENTRIES) throw new Error(`El CBZ tiene más de ${MAX_ENTRIES} entradas.`);
-      if (total > MAX_TOTAL_BYTES) throw new Error('El CBZ descomprimido supera el límite de tamaño.');
-      return !f.name.endsWith('/');
-    },
-  });
-  const files = new Set(Object.keys(entries));
-  const read = (p: string) => entries[p];
+  return openCbzSource(bytesSource(bytes), label, opts, sidecar);
+}
+
+/** Las entradas se leen bajo demanda: validar no exige cargar el CBZ entero. */
+function openCbzSource(
+  src: ByteSource,
+  label: string,
+  opts: OpenOptions,
+  sidecar: { manifest?: { file: string; raw: Uint8Array }; translations: { file: string; raw: Uint8Array }[] },
+): Package {
+  const zip = new ZipFile(src, { maxEntries: MAX_ENTRIES, maxTotalBytes: MAX_TOTAL_BYTES });
+  const files = new Set(zip.names());
   const comicInfoName = [...files].find((f) => f.toLowerCase() === 'comicinfo.xml');
+  const comicInfo = comicInfoName ? zip.read(comicInfoName) : undefined;
   return {
     label,
     manifestFile: sidecar.manifest?.file ?? 'koma.json',
-    manifest: sidecar.manifest?.raw ?? entries['koma.json'],
-    read,
+    manifest: sidecar.manifest?.raw ?? zip.read('koma.json'),
+    read: (p) => zip.read(p),
+    readHead: (p, n) => zip.readHead(p, n),
     files,
     manifestOnly: !!opts.manifestOnly,
     externalTranslations: sidecar.translations,
-    comicInfo: comicInfoName ? new TextDecoder().decode(entries[comicInfoName]) : undefined,
-    origin: { kind: 'cbz', path: label, entries, manifestExternal: !!sidecar.manifest },
+    comicInfo: comicInfo ? new TextDecoder().decode(comicInfo) : undefined,
+    origin: { kind: 'cbz', path: label, zip, manifestExternal: !!sidecar.manifest },
   };
 }
 
