@@ -665,6 +665,22 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `vertical`, `font_size`, `lines_coords` | No se usan: el texto ya está rotulado en la imagen y el lector decide cómo pintarlo. |
 | Páginas sin entrada en el `.mokuro` | Se importan sin textos, con aviso. |
 
+### PDF → Koma
+
+Muchos cómics se distribuyen en PDF cuyas páginas son imágenes. El PDF solo es una entrada: el resultado es un CBZ.
+
+| PDF | Koma |
+|---|---|
+| Página que dibuja una sola imagen JPEG (`DCTDecode`) | Página con esa imagen copiada byte a byte (`.jpg`), sin recomprimir. |
+| Página que dibuja una sola imagen sin pérdida (`FlateDecode`, `LZWDecode`...: gris, RGB, paleta, máscara de 1 bit) | Página PNG con las mismas muestras. CMYK se convierte a RGB, con aviso. |
+| Imagen centrada en una hoja de otra proporción, sin nada más pintado | La imagen es la página; los márgenes de la hoja son relleno y se descartan. |
+| Páginas con varias imágenes, dibujo vectorial, texto visible encima de la imagen, giradas (`/Rotate`) o volteadas | Se renderizan a la resolución de las demás páginas. Si no se puede renderizar, se usa la imagen principal o se omite la página, con aviso. Una capa de texto invisible (OCR, `3 Tr`) no cuenta. |
+| JPEG 2000 (`JPXDecode`) | Se convierte a PNG (no es un formato de página de CBZ), con aviso. |
+| `/Info /Title` | `metadata.title` |
+| `/ViewerPreferences /Direction /R2L` | `metadata.readingDirection: "rtl"` |
+| Marcadores (`/Outlines`) | `contents[]`, cada entrada desde su página hasta la anterior a la siguiente; tipo y número deducidos del título. Koma 0.1 no anida el índice: se conservan los marcadores finales. |
+| PDF cifrado | No se admite. |
+
 ## Apéndice C (informativo): preguntas abiertas
 
 1. **Recursos de las extensiones sin romper lectores clásicos.** Overlays, variantes y audio añaden imágenes que un lector de CBZ mostraría como páginas. Propuesta: guardarlos en un ZIP interno sin comprimir (`koma.pack`). Los lectores clásicos lo ignoran por la extensión, y el lector Koma lo lee directamente por desplazamiento dentro del archivo.

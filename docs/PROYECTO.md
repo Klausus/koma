@@ -344,7 +344,7 @@ Klausus/koma  ← este repositorio: qué es un archivo Koma correcto
 Klausus/koma-js  ← librería TypeScript para aplicaciones
 ├─ lectura de CBZ en streaming, manifiesto y traducciones
 ├─ geometría, selección de traducción, desbordamiento de la tira
-└─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, carpetas de imágenes
+└─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, PDF, carpetas de imágenes
    y CBZ/CBR sin koma.json (cómic/manga ltr o rtl, y webtoon)
         │
         ├────────────────────────┐
@@ -419,6 +419,7 @@ Hechos en `koma-js` 0.1.0, validados con `koma-validate` en sus pruebas: carpeta
 - [x] Divina → Koma (`koma import` lo reconoce solo en carpetas, `.divina` y CBZ con `manifest.json`), con Guided Navigation para viñetas y bocadillos, y lo que solo existe en el reproductor (`presentation.continuous`, transiciones). Probado en local con el ejemplo de cómic accesible de Readium (*Pepper&Carrot*): 8 páginas y 29 viñetas, válido sin avisos. Reveló un hueco: descripciones de accesibilidad y textos sin posición (pregunta abierta nº 8).
 - [x] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`, con ids estables `ch-<n>`), dentro del importador de `koma-js`.
 - [x] Mokuro → Koma (regiones de texto + texto japonés): `koma import` acepta el `.mokuro` o el volumen con su `.mokuro` al lado. Probado en local con el volumen de prueba del repositorio de Mokuro: 6 páginas y 68 regiones, válido sin avisos, con las regiones encajadas sobre el texto.
+- [x] PDF → Koma (páginas-imagen extraídas sin recomprimir; las demás, renderizadas con PDFKit en macOS, o con pdftoppm, mutool o Ghostscript). Probado en local con un PDF comercial de 39 páginas: el CBZ ocupa lo mismo que el PDF.
 - [x] Carpeta de imágenes, CBZ o CBR sin `koma.json`, de cómic o manga → Koma `paged`, eligiendo la dirección de lectura: izquierda a derecha (`ltr`) o derecha a izquierda (`rtl`). **El CBR es solo una entrada del importador**: se convierte a CBZ con `koma.json`, porque Koma exige `.cbz` (spec §2.1). Nunca se escribe un CBR con datos Koma, y los lectores Koma no tienen que saber abrir CBR. Para descomprimir RAR conviene una librería de licencia libre, como libarchive (BSD), en lugar de `unrar`, cuya licencia no es de código abierto. Páginas en orden natural de nombre, `width`/`height` leídos de las imágenes, `readingDirection` deducida de `ComicInfo.xml` si existe (`<Manga>YesAndRightToLeft</Manga>`), y dobles páginas detectadas por proporción (imagen más ancha que alta → `spread: true`).
 - [x] Carpeta de imágenes de webtoon → Koma `scrolled` (`koma import --webtoon`). Los tramos se conservan intactos, sin recodificar; las viñetas se detectan por los huecos entre ellas a lo largo de la tira, y las que cruzan tramos se expresan con desbordamiento (spec §6.5.1). Volver a cortar los tramos entre viñetas pasa al editor (Fase 3).
 - [ ] *(Futuro, opcional)* `koma import --webtoon --split-tall`: cortar las imágenes demasiado altas (por ejemplo, más de 8.192 px, límite de dibujo de muchos móviles) por los huecos entre viñetas. Sin pérdida en PNG; en JPEG exige recomprimir, así que solo bajo petición expresa. Por defecto, los tramos se conservan intactos y las imágenes altas las resuelve el lector dibujándolas por trozos.
