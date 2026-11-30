@@ -20,6 +20,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Selección de traducción (§6.3) precisada: tabla normativa de respaldo regional `spec/data/lang-fallback-0.1.json` (de Unicode CLDR 49), forma de comparación con la escritura implícita (`zh-TW` → `zh-Hant-TW`) y algoritmo en dos pasadas. Vectores en `tests/vectors/selection.json`.
 - S18 resuelve las entidades XML de `ComicInfo.xml` (`Pepper&amp;Carrot`) antes de comparar.
 - `style.background` admite `"none"`: texto pintado directamente sobre la imagen, sin tapar el original (onomatopeyas; equivale a `transparent="true"` de ACBF).
+- `source.tool` con `type: "original"` indica el OCR que transcribió el texto de la imagen (p. ej. Mokuro).
+- Apéndice B: importadores de Divina (con Guided Navigation) y Mokuro descritos según su implementación en koma-js.
 - S9 compara las etiquetas de idioma en forma canónica: `es-la` en el manifiesto y `es-LA` en el fichero ya no son un error (solo el aviso S19).
 
 ### 0.1 (borrador inicial): 2026-11-29

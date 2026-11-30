@@ -379,7 +379,7 @@ Así dos traducciones al mismo idioma pueden titular distinto la obra y los cap�
 | `publisher` | Editorial. |
 | `edition` | Edición: `"Primera edición"`, `"Reedición kanzenban"`... |
 | `date` | `AAAA`, `AAAA-MM` o `AAAA-MM-DD`. |
-| `tool` | Motor y versión de traducción automática. Obligatorio si `type = machine`. |
+| `tool` | Herramienta automática y versión. Con `type: "machine"` (obligatorio), el motor de traducción automática. Con `type: "original"`, el OCR que transcribió el texto de la imagen (`"mokuro 0.2.5"`): el texto puede tener errores. |
 
 Una traducción **puede no cubrir todas las regiones**. Es habitual, por ejemplo, que una edición antigua deje las onomatopeyas sin traducir. Las regiones que faltan se tratan según §6.3.
 
@@ -648,6 +648,21 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `description`, `character` (accesibilidad) | No se importan en 0.1 (ver Apéndice C). |
 | `alternate` por idioma, formato o resolución; `transitionForward/Backward`; `audioref` / `videoref` | Se guardan para `variants`, `motion` y `audio`. En 0.1 se avisa y se descartan. |
 | Carpeta, `.divina` o CBZ con `manifest.json` | Se reempaqueta como CBZ con solo las páginas. Si el orden natural de los nombres no es el de lectura, se renombran (`images/000-…`, S12). El `manifest.json` y los documentos Guided Navigation no se incluyen. |
+
+### Mokuro → Koma
+
+[Mokuro](https://github.com/kha-white/mokuro) es una herramienta de OCR de manga. Guarda en `<volumen>.mokuro`, junto a la carpeta o el CBZ del volumen, las cajas de texto de cada página y su transcripción.
+
+| Mokuro | Koma |
+|---|---|
+| Carpeta o CBZ del volumen | Páginas, como en el importador de imágenes (orden natural, tamaño real, dobles páginas). Lectura `rtl` por defecto. |
+| `title`, `title_uuid` | `metadata.series.title`, `metadata.series.id` (`urn:uuid:…`) |
+| `volume`, `volume_uuid` | `metadata.title`, `id` (`urn:uuid:…`). El número de tomo se deduce del nombre (`Vol 03` → `unit` `volume` 3). |
+| `pages[].img_path` | Página correspondiente. Mokuro quita la carpeta raíz duplicada al descomprimir un CBZ, así que también vale la coincidencia por final de ruta. |
+| `blocks[].box` (píxeles de `img_width` × `img_height`) | Región `rect` normalizada con el tamaño de la imagen que procesó Mokuro, que puede ser otra resolución. `kind: "other"`: el OCR no distingue diálogo, cartela u onomatopeya. Las regiones siguen el orden de Mokuro, que no siempre es el de lectura. |
+| `blocks[].lines` | Texto de la región, en una traducción `lettering: "image"` con `source: { "type": "original", "tool": "mokuro <versión>" }`. En japonés y chino las líneas se unen sin separador (son cortes de maquetación); en otros idiomas, con un espacio. |
+| `vertical`, `font_size`, `lines_coords` | No se usan: el texto ya está rotulado en la imagen y el lector decide cómo pintarlo. |
+| Páginas sin entrada en el `.mokuro` | Se importan sin textos, con aviso. |
 
 ## Apéndice C (informativo): preguntas abiertas
 

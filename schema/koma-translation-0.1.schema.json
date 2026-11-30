@@ -85,7 +85,7 @@
           "$ref": "koma-0.1.schema.json#/$defs/partialDate"
         },
         "tool": {
-          "description": "Motor y versión de traducción automática. Obligatorio si type = machine.",
+          "description": "Herramienta automática y versión: motor de traducción automática (obligatorio si type = machine) u OCR que transcribió el texto original (type = original).",
           "type": "string",
           "minLength": 1
         }
