@@ -646,6 +646,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `text` sin `imgref` con `#xywh` | Koma necesita la forma de cada región: no se importa y se avisa. |
 | `language: "jp"` | Se corrige a `ja`. |
 | `description`, `character` (accesibilidad) | No se importan en 0.1 (ver Apéndice C). |
+| `metadata.presentation` (salvo `continuous`) y otros `properties` del reproductor (`fit`, `clipped`, `overflow`, `viewportRatio`...) | No se usan: el lector decide cómo encajar la página. Se avisa de cuáles había. |
 | `alternate` por idioma, formato o resolución; `transitionForward/Backward`; `audioref` / `videoref` | Se guardan para `variants`, `motion` y `audio`. En 0.1 se avisa y se descartan. |
 | Carpeta, `.divina` o CBZ con `manifest.json` | Se reempaqueta como CBZ con solo las páginas. Si el orden natural de los nombres no es el de lectura, se renombran (`images/000-…`, S12). El `manifest.json` y los documentos Guided Navigation no se incluyen. |
 
@@ -655,11 +656,11 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 
 | Mokuro | Koma |
 |---|---|
-| Carpeta o CBZ del volumen | Páginas, como en el importador de imágenes (orden natural, tamaño real, dobles páginas). Lectura `rtl` por defecto. |
+| Carpeta o CBZ del volumen | Páginas, como en el importador de imágenes (orden natural, tamaño real, dobles páginas). Lectura `rtl` salvo que `ComicInfo.xml` indique otra cosa. |
 | `title`, `title_uuid` | `metadata.series.title`, `metadata.series.id` (`urn:uuid:…`) |
 | `volume`, `volume_uuid` | `metadata.title`, `id` (`urn:uuid:…`). El número de tomo se deduce del nombre (`Vol 03` → `unit` `volume` 3). |
 | `pages[].img_path` | Página correspondiente. Mokuro quita la carpeta raíz duplicada al descomprimir un CBZ, así que también vale la coincidencia por final de ruta. |
-| `blocks[].box` (píxeles de `img_width` × `img_height`) | Región `rect` normalizada con el tamaño de la imagen que procesó Mokuro, que puede ser otra resolución. `kind: "other"`: el OCR no distingue diálogo, cartela u onomatopeya. Las regiones siguen el orden de Mokuro, que no siempre es el de lectura. |
+| `blocks[].box` (píxeles de `img_width` × `img_height`) | Región `rect` normalizada con el tamaño de la imagen que procesó Mokuro, que puede ser otra resolución. `kind: "other"`: el OCR no distingue diálogo, cartela u onomatopeya. Las regiones siguen el orden de Mokuro: su detector las ordena para manga japonés (por zonas de la página, de derecha a izquierda); sin viñetas es aproximado. |
 | `blocks[].lines` | Texto de la región, en una traducción `lettering: "image"` con `source: { "type": "original", "tool": "mokuro <versión>" }`. En japonés y chino las líneas se unen sin separador (son cortes de maquetación); en otros idiomas, con un espacio. |
 | `vertical`, `font_size`, `lines_coords` | No se usan: el texto ya está rotulado en la imagen y el lector decide cómo pintarlo. |
 | Páginas sin entrada en el `.mokuro` | Se importan sin textos, con aviso. |
