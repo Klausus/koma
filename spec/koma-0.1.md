@@ -665,6 +665,24 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `vertical`, `font_size`, `lines_coords` | No se usan: el texto ya está rotulado en la imagen y el lector decide cómo pintarlo. |
 | Páginas sin entrada en el `.mokuro` | Se importan sin textos, con aviso. |
 
+### EPUB → Koma
+
+Cómics y mangas en EPUB, sobre todo de diseño fijo (`rendition:layout pre-paginated`), como los que generan KCC y muchas editoriales. El EPUB solo es una entrada: el resultado es un CBZ.
+
+| EPUB | Koma |
+|---|---|
+| Documentos del spine, cada uno con su imagen (`<img>` o `<svg><image>`) | `pages[]`, con la imagen copiada sin recomprimir. Si un documento trae varias imágenes, cada una es una página. Las repetidas se omiten (S6). Si el orden natural de los nombres no es el de lectura, se renumeran (S12). |
+| `spine page-progression-direction="rtl"` (o `primary-writing-mode` `*-rl`, de KCC) | `metadata.readingDirection: "rtl"` |
+| `page-spread-left` / `page-spread-right` / `page-spread-center` (con o sin `rendition:`) | `side` |
+| Índice: `nav epub:type="toc"` (EPUB 3) o NCX (EPUB 2) | `contents[]`, desde la primera página de cada documento enlazado; tipo y número deducidos del título. Solo las entradas finales (Koma 0.1 no anida). |
+| `dc:title`, `dc:language` | `metadata.title`; traducción rotulada en la imagen con ese idioma. |
+| `belongs-to-collection` + `group-position` (EPUB 3), o `calibre:series` + `calibre:series_index` | `metadata.series.title` y `metadata.unit` (`volume` + número). |
+| Portada (`properties="cover-image"` o `<meta name="cover">`) que no está en el spine | Primera página, con aviso. |
+| "Panel View" de Kindle que añade KCC (`app-amzn-magnify`) | No se importa: es una rejilla fija de zoom (cuartos o mitades de página), no viñetas. |
+| Texto fuera de las imágenes | No se importa; se avisa. Un EPUB sin imágenes de página (un libro de texto) no se importa. |
+| Imágenes cifradas (`META-INF/encryption.xml`, DRM) | No se admite. El cifrado de fuentes sí es normal y se ignora. |
+| EPUB Region-Based Navigation | Todavía no se importa; se avisa. |
+
 ### PanelReader → Koma
 
 [PanelReader](https://github.com/Kaito0/panelreader.koplugin) es un plugin de KOReader que lee las viñetas de un JSON junto al cómic. Su formato es un subconjunto de Koma.
