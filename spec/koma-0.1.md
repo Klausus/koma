@@ -613,7 +613,12 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `<sequence title volume>` | `metadata.series.title` y `metadata.unit` (`volume` + `number`). |
 | `<author activity="Translator">` | `source.by` de la traducción correspondiente, si se puede asociar. |
 | `references`, `jump`, `transition` | Se guardan para las futuras extensiones `notes`, `branching` y `motion`. En 0.1 se avisa y se descartan. |
-| Imágenes en base64 dentro de `<data>` | Se extraen como archivos de página del CBZ. |
+| Imágenes en base64 dentro de `<data>` | Se extraen como archivos de página del CBZ, numerados en el orden de las páginas (`000-portada.png`...) para que el orden natural de los nombres coincida (S12). |
+| `<languages>` con el mismo idioma en `show="False"` y `show="True"` | Las páginas solo tienen una capa por idioma, así que ambas apuntan al mismo texto: una sola traducción `lettering: "image"`, con aviso. |
+| Zonas con el mismo `points` en varias capas | Una sola región, con el texto de cada idioma. Las zonas que solo existen en un idioma son regiones propias. |
+| `<title lang>` de página | Entradas de `contents`, desde esa página hasta la anterior a la siguiente con título. La portada, si va antes, es una entrada `cover`. |
+| `<coverpage>` | Página `p0`, para que el índice pueda usar el id `cover`. |
+| `transparent="true"` | Sin `style.background`. Koma 0.1 no puede expresar "sin fondo" (ver Apéndice C). |
 
 ### Divina → Koma
 
@@ -639,3 +644,4 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 3. **Huellas de las imágenes** (`sha256`) en los manifiestos y paquetes externos, para detectar que el CBZ ya no coincide (por ejemplo, otra edición con distinta paginación).
 4. Si hace falta un orden de lectura de textos **por viñeta** además del orden global de la página.
 5. **Traducciones que redibujan regiones distintas.** Por ejemplo, una edición que reescribe un cartel que la otra deja en japonés. En 0.1, el manifiesto debe incluir la unión de todas las regiones. ¿Basta con eso?
+6. **Texto sin fondo.** `style.background` solo admite un color, y si falta el lector rellena de blanco (§4.7). No hay forma de indicar "pinta el texto directamente sobre la imagen", que ACBF expresa con `transparent="true"` y que es habitual en onomatopeyas. ¿Un valor `"none"`?
