@@ -199,6 +199,7 @@ Este recorte es también la **degradación** del desbordamiento: un lector que n
 - Si `koma.json` no trae `readingDirection` y `ComicInfo.xml` tiene `<Manga>YesAndRightToLeft</Manga>`, el lector **DEBERÍA** usar `rtl`.
 - Si `koma.json` no trae `unit` ni `series`, el lector **PUEDE** deducirlos de `<Series>`, `<Volume>` y `<Number>`.
 - Si los dos ficheros traen el mismo dato, manda `koma.json`. El validador avisa si se contradicen.
+- Al importar, los datos de catálogo de `ComicInfo.xml` pasan a Koma: `Writer` → `story`, `Penciller` → `art` (los dos en la misma persona → `story-and-art`), `Inker`, `Colorist`, `Letterer`, `CoverArtist`, `Editor`; `Summary` → `synopsis`; `Genre` y `Tags` → `genres`, `categories` o `tags` según estén o no en el vocabulario (reconocido en español e inglés); `Manga` `Yes` o `YesAndRightToLeft` → `categories: ["manga"]`.
 - Quien escribe el CBZ **DEBERÍA** generar o actualizar `ComicInfo.xml` a partir de `koma.json`: `Title`, `Series`, `Volume`/`Number`, `Summary`, autoría por roles (`Writer`, `Penciller`, `Inker`, `Colorist`, `Letterer`, `CoverArtist`, `Editor`), `Translator`, `Genre`, `Tags`, `LanguageISO`, `Manga` y `Pages` (portada, dobles páginas, capítulos). Así los lectores que no conocen Koma muestran los mismos datos.
 
 ### 4.3 `contents`
@@ -637,6 +638,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `<book-title lang>` | `metadata.title` |
 | `<sequence title volume>` | `metadata.series.title` y `metadata.unit` (`volume` + `number`). |
 | `<author activity="Translator">` | `source.by` de la traducción correspondiente, si se puede asociar. |
+| `<author activity>` (salvo Translator), `<annotation lang>`, `<genre>`, `<keywords>` | `creators` (Writer → `story`, Artist → `art`, Penciller → `pencils`, Inker → `inks`, Colorist → `colors`, Letterer → `letters`, CoverArtist → `cover`, Editor → `editor`; guion y dibujo de la misma persona → `story-and-art`), `synopsis` por idioma, `genres` (`humor` → `comedy`, `military` → `war`…; `manga` → `categories`; los que no tienen equivalente, a `tags`) y `tags`. |
 | `references`, `jump`, `transition` | Se guardan para las futuras extensiones `notes`, `branching` y `motion`. En 0.1 se avisa y se descartan. |
 | Imágenes en base64 dentro de `<data>` | Se extraen como archivos de página del CBZ, numerados en el orden de las páginas (`000-portada.png`...) para que el orden natural de los nombres coincida (S12). |
 | `<languages>` con el mismo idioma en `show="False"` y `show="True"` | Las páginas solo tienen una capa por idioma, así que ambas apuntan al mismo texto: una sola traducción `lettering: "image"`, con aviso. |
@@ -654,6 +656,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | `metadata.identifier` | `id` |
 | `metadata.title` (texto o mapa por idioma) | `metadata.title` |
 | `metadata.readingProgression: "rtl"` | `metadata.readingDirection: "rtl"` |
+| `author`, `writer`, `artist`, `illustrator`, `penciler`, `inker`, `colorist`, `letterer`, `editor`, `contributor`; `description`; `subject` | `creators` (`author` sin más detalle: `story-and-art` si nadie más dibuja, `story` si alguien dibuja), `synopsis` y `genres`/`tags`. |
 | `metadata.layout: "scrolled"` (o `readingProgression: "ttb"`) | `metadata.layout: "scrolled"` |
 | `readingProgression: "btt"` | No existe en Koma: se avisa y se lee de izquierda a derecha. |
 | `belongsTo.series` (`name`, `position`) | `metadata.series.title` y `metadata.unit.number`. Divina no dice qué es la unidad: `issue` por páginas y `episode` en tira vertical. |
@@ -699,6 +702,7 @@ Cómics y mangas en EPUB, sobre todo de diseño fijo (`rendition:layout pre-pagi
 | `page-spread-left` / `page-spread-right` / `page-spread-center` (con o sin `rendition:`) | `side` |
 | Índice: `nav epub:type="toc"` (EPUB 3) o NCX (EPUB 2) | `contents[]`, desde la primera página de cada documento enlazado; tipo y número deducidos del título. Solo las entradas finales (Koma 0.1 no anida). |
 | `dc:title`, `dc:language` | `metadata.title`; traducción rotulada en la imagen con ese idioma. |
+| `dc:creator` con rol MARC (`opf:role` o `meta refines … property="role"`), `dc:description`, `dc:subject` | `creators` (`aut` como el `author` de Divina, `art`/`ill` → `art`, `edt` → `editor`, `clr` → `colors`, `cov` → `cover`, `ant` → `original-work`; el traductor `trl` no, va en la traducción), `synopsis` (texto plano) y `genres`/`categories`/`tags`. |
 | `belongs-to-collection` + `group-position` (EPUB 3), o `calibre:series` + `calibre:series_index` | `metadata.series.title` y `metadata.unit` (`volume` + número). |
 | Portada (`properties="cover-image"` o `<meta name="cover">`) que no está en el spine | Primera página, con aviso. |
 | "Panel View" de Kindle que añade KCC (`app-amzn-magnify`) | No se importa: es una rejilla fija de zoom (cuartos o mitades de página), no viñetas. |
@@ -731,6 +735,7 @@ Muchos cómics se distribuyen en PDF cuyas páginas son imágenes. El PDF solo e
 | JPEG 2000 (`JPXDecode`) | Se convierte a PNG (no es un formato de página de CBZ), con aviso. |
 | `/Info /Title` | `metadata.title` |
 | `/ViewerPreferences /Direction /R2L` | `metadata.readingDirection: "rtl"` |
+| `/Author` (uno o varios), `/Keywords` | `creators` (como el `author` de Divina) y `genres`/`tags`. |
 | Marcadores (`/Outlines`) | `contents[]`, cada entrada desde su página hasta la anterior a la siguiente; tipo y número deducidos del título. Koma 0.1 no anida el índice: se conservan los marcadores finales. |
 | PDF cifrado | No se admite. |
 
