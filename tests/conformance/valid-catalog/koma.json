@@ -1,0 +1,184 @@
+{
+  "koma": "0.1",
+  "metadata": {
+    "series": {
+      "title": {
+        "ja": "テスト",
+        "es": "Prueba"
+      },
+      "synopsis": {
+        "ja": "シリーズのあらすじ。",
+        "es": "Sinopsis de la serie."
+      }
+    },
+    "unit": {
+      "type": "volume",
+      "number": "1"
+    },
+    "readingDirection": "rtl",
+    "synopsis": {
+      "ja": "第一巻のあらすじ。",
+      "es": "Sinopsis del tomo uno."
+    },
+    "creators": [
+      {
+        "name": {
+          "ja": "山田花子",
+          "ja-Latn": "Hanako Yamada"
+        },
+        "roles": [
+          "story-and-art"
+        ]
+      },
+      {
+        "name": {
+          "und": "Taro Suzuki"
+        },
+        "roles": [
+          "assistant",
+          "x-background-art"
+        ]
+      }
+    ],
+    "categories": [
+      "manga",
+      "4koma"
+    ],
+    "genres": [
+      "comedy",
+      "slice-of-life",
+      "x-iyashikei"
+    ],
+    "tags": {
+      "es": [
+        "gatos",
+        "vida en el campo"
+      ],
+      "ja": [
+        "猫"
+      ]
+    }
+  },
+  "contents": [
+    {
+      "id": "ch-1",
+      "type": "chapter",
+      "number": "1",
+      "start": "p1",
+      "end": "p2",
+      "synopsis": {
+        "es": "Sinopsis del capítulo."
+      }
+    }
+  ],
+  "translations": [
+    {
+      "id": "ja",
+      "lang": "ja",
+      "lettering": "image",
+      "label": "日本語",
+      "href": "koma/ja.json"
+    },
+    {
+      "id": "es-ES",
+      "lang": "es-ES",
+      "lettering": "text",
+      "label": "Español (España)",
+      "href": "koma/es-ES.json"
+    }
+  ],
+  "pages": [
+    {
+      "id": "p1",
+      "image": "001.jpg",
+      "width": 1000,
+      "height": 1500,
+      "panels": [
+        {
+          "id": "p1-a",
+          "shape": {
+            "type": "rect",
+            "x": 0.05,
+            "y": 0.05,
+            "w": 0.9,
+            "h": 0.4
+          }
+        },
+        {
+          "id": "p1-b",
+          "shape": {
+            "type": "ellipse",
+            "cx": 0.5,
+            "cy": 0.75,
+            "rx": 0.4,
+            "ry": 0.2
+          }
+        }
+      ],
+      "texts": [
+        {
+          "id": "p1-t1",
+          "panel": "p1-a",
+          "kind": "speech",
+          "shape": {
+            "type": "rect",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.2,
+            "h": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "image": "002.jpg",
+      "width": 1000,
+      "height": 1500,
+      "panels": [
+        {
+          "id": "p2-a",
+          "shape": {
+            "type": "polygon",
+            "points": [
+              [
+                0.05,
+                0.05
+              ],
+              [
+                0.95,
+                0.05
+              ],
+              [
+                0.95,
+                0.95
+              ],
+              [
+                0.05,
+                0.95
+              ]
+            ]
+          }
+        }
+      ],
+      "texts": [
+        {
+          "id": "p2-t1",
+          "panel": "p2-a",
+          "kind": "sfx",
+          "shape": {
+            "type": "rect",
+            "x": 0.4,
+            "y": 0.4,
+            "w": 0.2,
+            "h": 0.1
+          },
+          "style": {
+            "background": "none",
+            "color": "#FFFFFF"
+          }
+        }
+      ]
+    }
+  ]
+}

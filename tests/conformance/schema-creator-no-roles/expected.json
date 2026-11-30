@@ -1,0 +1,8 @@
+{
+  "description": "Autor sin roles: roles es obligatorio (si no se sabe, \"other\").",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

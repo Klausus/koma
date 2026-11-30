@@ -1,0 +1,8 @@
+{
+  "description": "Sinopsis de capítulo en la traducción para una entrada del índice que no existe.",
+  "valid": false,
+  "errors": [
+    "S3"
+  ],
+  "warnings": []
+}

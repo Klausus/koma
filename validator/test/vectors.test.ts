@@ -32,3 +32,16 @@ test('vectores: selección de traducción', () => {
     assert.equal(selectTranslation(v.translations, v.prefs, v.remembered), v.expected, v.description);
   }
 });
+
+test('vocabularios: los esquemas aceptan exactamente los valores de spec/data/vocabulary-0.1.json', () => {
+  const voc = JSON.parse(readFileSync(new URL('../../spec/data/vocabulary-0.1.json', import.meta.url), 'utf8'));
+  const schema = JSON.parse(readFileSync(new URL('../../schema/koma-0.1.schema.json', import.meta.url), 'utf8'));
+  for (const [def, key] of [['genre', 'genres'], ['category', 'categories'], ['role', 'roles']]) {
+    assert.deepEqual(schema.$defs[def].anyOf[0].enum, Object.keys(voc[key]), def);
+    for (const [id, labels] of Object.entries<Record<string, string>>(voc[key])) {
+      assert.match(id, /^[a-z0-9][a-z0-9-]*$/, id);
+      assert.ok(labels.es && labels.en, `${key}.${id}: etiqueta en español e inglés`);
+    }
+    assert.ok('other' in voc[key], `${key} incluye "other"`);
+  }
+});

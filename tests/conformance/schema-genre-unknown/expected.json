@@ -1,0 +1,8 @@
+{
+  "description": "Género fuera del vocabulario y sin x- (\"aventura\" en vez de \"adventure\").",
+  "valid": false,
+  "errors": [
+    "SCHEMA"
+  ],
+  "warnings": []
+}

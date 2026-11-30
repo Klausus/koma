@@ -126,6 +126,43 @@
       "propertyNames": { "$ref": "#/$defs/lang" },
       "additionalProperties": { "type": "string" }
     },
+    "localizedList": {
+      "description": "Mapa idioma -> lista de textos (etiquetas libres).",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/lang" },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+      }
+    },
+    "genre": {
+      "description": "Género (spec/data/vocabulary-0.1.json) o valor propio con x-.",
+      "anyOf": [{ "enum": ["action", "adventure", "biography", "comedy", "crime", "drama", "fantasy", "gourmet", "historical", "horror", "isekai", "martial-arts", "mecha", "medical", "music", "mystery", "non-fiction", "psychological", "romance", "school-life", "science-fiction", "slice-of-life", "sports", "superhero", "supernatural", "thriller", "war", "western", "other"] }, { "$ref": "#/$defs/openToken" }]
+    },
+    "category": {
+      "description": "Tipo de obra: tradición (american, european, manga, manhwa, manhua...) y formato (graphic-novel, webtoon, 4koma, strip...). Ver spec/data/vocabulary-0.1.json.",
+      "anyOf": [{ "enum": ["comic", "american", "european", "manga", "manhwa", "manhua", "graphic-novel", "webtoon", "webcomic", "4koma", "strip", "doujinshi", "other"] }, { "$ref": "#/$defs/openToken" }]
+    },
+    "role": {
+      "description": "Rol de autoría (spec/data/vocabulary-0.1.json) o valor propio con x-.",
+      "anyOf": [{ "enum": ["story-and-art", "story", "art", "pencils", "inks", "colors", "letters", "cover", "assistant", "editor", "original-work", "other"] }, { "$ref": "#/$defs/openToken" }]
+    },
+    "creator": {
+      "type": "object",
+      "required": ["name", "roles"],
+      "properties": {
+        "name": {
+          "description": "Nombre por idioma o escritura: { \"ja\": \"尾田栄一郎\", \"ja-Latn\": \"Eiichiro Oda\" }. Con und si no se sabe.",
+          "$ref": "#/$defs/localizedText"
+        },
+        "roles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/role" } }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
     "path": {
       "description": "Ruta relativa dentro del archivo: separador '/', sin '/' inicial, sin segmentos '.' ni '..', sin '\\', sin esquema URL.",
       "type": "string",
@@ -148,6 +185,34 @@
         },
         "series": { "$ref": "#/$defs/series" },
         "unit": { "$ref": "#/$defs/unit" },
+        "synopsis": {
+          "description": "Sinopsis de esta publicación (la de su contraportada), por idioma.",
+          "$ref": "#/$defs/localizedText"
+        },
+        "creators": {
+          "description": "Autoría, en el orden en que se acredita.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/creator" }
+        },
+        "categories": {
+          "description": "Qué tipo de obra es (puede tener varias: [\"manhwa\", \"webtoon\"]).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/category" }
+        },
+        "genres": {
+          "description": "Géneros del vocabulario de Koma (traducibles y filtrables por los lectores).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/genre" }
+        },
+        "tags": {
+          "description": "Etiquetas libres por idioma: subgéneros, temas o lo que el vocabulario de géneros no recoge.",
+          "$ref": "#/$defs/localizedList"
+        },
         "readingDirection": {
           "description": "Sentido de paso de página y de emparejado de dobles páginas. No altera el orden de viñetas, que es siempre explícito.",
           "enum": ["ltr", "rtl"],
@@ -171,7 +236,11 @@
           "type": "string",
           "minLength": 1
         },
-        "title": { "$ref": "#/$defs/localizedText" }
+        "title": { "$ref": "#/$defs/localizedText" },
+        "synopsis": {
+          "description": "Sinopsis de la obra, por idioma.",
+          "$ref": "#/$defs/localizedText"
+        }
       },
       "patternProperties": { "^x-": true },
       "additionalProperties": false
@@ -218,6 +287,10 @@
         },
         "number": { "$ref": "#/$defs/number" },
         "title": { "$ref": "#/$defs/localizedText" },
+        "synopsis": {
+          "description": "Sinopsis de esta entrada (un capítulo o episodio), por idioma.",
+          "$ref": "#/$defs/localizedText"
+        },
         "start": { "description": "id de la primera página (incluida).", "$ref": "#/$defs/id" },
         "end": { "description": "id de la última página (incluida).", "$ref": "#/$defs/id" }
       },

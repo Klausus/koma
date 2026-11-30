@@ -172,6 +172,8 @@ export function checkSemantics(input: SemanticInput): Issue[] {
       add('S3', level, `/texts/${esc(k)}`, `«${k}» no es ninguna región de texto del manifiesto.`, t.file);
     for (const k of Object.keys(d.contents ?? {})) if (!contentIds.has(k))
       add('S3', level, `/contents/${esc(k)}`, `«${k}» no es ninguna entrada del índice.`, t.file);
+    for (const k of Object.keys(d.contentsSynopsis ?? {})) if (!contentIds.has(k))
+      add('S3', level, `/contentsSynopsis/${esc(k)}`, `«${k}» no es ninguna entrada del índice.`, t.file);
     if (d.source?.from !== undefined) {
       if (d.source.from === d.id) add('S8', 'error', '/source/from', 'La traducción dice partir de sí misma.', t.file);
       else if (!allIds.has(d.source.from)) add('S8', 'error', '/source/from', `La traducción de partida «${d.source.from}» no existe.`, t.file);
@@ -218,6 +220,11 @@ export function checkSemantics(input: SemanticInput): Issue[] {
   localized(m.metadata?.title, '/metadata/title');
   localized(m.metadata?.series?.title, '/metadata/series/title');
   contents.forEach((c, i) => localized(c.title, `/contents/${i}/title`));
+  localized(m.metadata?.synopsis, '/metadata/synopsis');
+  localized(m.metadata?.series?.synopsis, '/metadata/series/synopsis');
+  localized(m.metadata?.tags, '/metadata/tags');
+  contents.forEach((c, i) => localized(c.synopsis, `/contents/${i}/synopsis`));
+  (m.metadata?.creators ?? []).forEach((c: any, i: number) => localized(c?.name, `/metadata/creators/${i}/name`));
   for (const [tag, file, path] of langAt) {
     const canon = canonicalLang(tag);
     if (canon !== tag) add('S19', 'warning', path, `Etiqueta de idioma «${tag}»: su forma canónica es «${canon}».`, file);

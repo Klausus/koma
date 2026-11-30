@@ -62,7 +62,7 @@ mi-tomo.cbz
 - El manifiesto se llama **`koma.json`** y está en la **raíz** del ZIP.
 - Los ficheros de traducción **DEBERÍAN** ir en la carpeta `koma/`. Su ruta exacta la da `translations[].href`.
 - Todos los JSON van en UTF-8 sin BOM.
-- Puede incluir `ComicInfo.xml` (recomendado). Koma **no duplica** sus datos de catálogo: autores, editorial, géneros, etc. siguen en `ComicInfo.xml`. Koma solo añade lo que este no puede expresar (§4.2).
+- Puede incluir `ComicInfo.xml` (recomendado), para los lectores que no conocen Koma. Si los dos traen el mismo dato, **manda `koma.json`** (§4.2), y quien escribe el CBZ **DEBERÍA** mantener `ComicInfo.xml` coherente con él.
 - Las imágenes **DEBERÍAN** guardarse sin recomprimir (método *stored*), porque ya están comprimidas. Así el lector puede leer cualquier página directamente.
 - `koma.json` **DEBERÍA** ser la primera entrada del ZIP. Esto facilita la lectura en streaming.
 
@@ -157,6 +157,11 @@ Este recorte es también la **degradación** del desbordamiento: un lector que n
 | `title` | `{ "idioma": "texto" }` | — | Título propio de esta publicación (de un tomo o capítulo), si lo tiene. |
 | `readingDirection` | `ltr`, `rtl` | `ltr` | Sentido del paso de página y del emparejado de dobles páginas. |
 | `layout` | `paged`, `scrolled` | `paged` | `scrolled` = tira vertical continua (webtoon). Las páginas son tramos consecutivos de la tira (§6.5). |
+| `synopsis` | `{ "idioma": "texto" }` | — | Sinopsis de esta publicación (el texto de su contraportada). |
+| `creators` | lista | — | Autoría, en el orden en que se acredita (ver abajo). |
+| `categories` | lista | — | Qué tipo de obra es (ver abajo). |
+| `genres` | lista | — | Géneros, de un vocabulario común (ver abajo). |
+| `tags` | `{ "idioma": ["texto", …] }` | — | Etiquetas libres por idioma: subgéneros, temas o lo que el vocabulario de géneros no recoge. |
 
 **`series`**
 
@@ -164,6 +169,7 @@ Este recorte es también la **degradación** del desbordamiento: un lector que n
 |---|---|
 | `id` | Identificador estable de la **obra**: el mismo en todos sus tomos y capítulos, y en todas sus ediciones. Permite agrupar archivos y conservar preferencias (por ejemplo, la traducción elegida) por obra. |
 | `title` | `{ "idioma": "texto" }` |
+| `synopsis` | `{ "idioma": "texto" }`: sinopsis de la obra. |
 
 **`unit`**
 
@@ -176,11 +182,24 @@ Este recorte es también la **degradación** del desbordamiento: un lector que n
 
 `readingDirection` **no cambia el orden de las viñetas**. Ese orden siempre es explícito (§4.6).
 
+**Datos de catálogo** (`synopsis`, `creators`, `categories`, `genres`, `tags`). Todos son opcionales. Sirven para que un lector o una biblioteca muestren y busquen la obra. Los vocabularios de roles, categorías y géneros, con su etiqueta en varios idiomas para mostrarlos, están en [`spec/data/vocabulary-0.1.json`](data/vocabulary-0.1.json). Las versiones futuras solo añaden valores; nunca los quitan ni cambian su significado. Los valores propios llevan el prefijo `x-`. Un lector **DEBERÍA** mostrar como "otro" los valores que no conoce.
+
+- **`creators`**: cada entrada tiene `name` (`{ "idioma": "texto" }`, que admite escrituras: `{ "ja": "尾田栄一郎", "ja-Latn": "Eiichiro Oda" }`; con `und` si no se sabe) y `roles`. Roles:
+  - autoría: `story-and-art` (guion y dibujo, autor íntegro), `story` (guion), `art` (dibujo);
+  - acabado: `pencils`, `inks`, `colors`, `letters`, `cover`;
+  - otros: `assistant`, `editor`, `original-work` (autor de la obra adaptada, por ejemplo una novela) y `other`.
+
+  Quien traduce no va aquí: está en la procedencia de cada traducción (`source.by`, §5).
+- **`categories`**: tipo de obra, en dos ejes que se combinan. Tradición: `comic`, `american`, `european` (BD, fumetti…), `manga`, `manhwa`, `manhua`. Formato: `graphic-novel`, `webtoon`, `webcomic`, `4koma`, `strip` (tira de prensa), `doujinshi` (autoedición). Además, `other`. Ejemplo: un manhwa en tira vertical es `["manhwa", "webtoon"]`. No sustituye a `layout`: `layout` dice cómo se muestra; `categories`, qué es.
+- **`genres`**: `action`, `adventure`, `biography`, `comedy`, `crime`, `drama`, `fantasy`, `gourmet`, `historical`, `horror`, `isekai`, `martial-arts`, `mecha`, `medical`, `music`, `mystery`, `non-fiction`, `psychological`, `romance`, `school-life`, `science-fiction`, `slice-of-life`, `sports`, `superhero`, `supernatural`, `thriller`, `war`, `western` y `other`. Lo que no esté en la lista va en `tags` (o como valor propio `x-`).
+- **Sinopsis**: de la obra (`series.synopsis`), de esta publicación (`metadata.synopsis`) y de cada entrada del índice (`contents[].synopsis`, §4.3). Cada traducción puede traer las suyas (§5).
+
 **Relación con `ComicInfo.xml`:**
 
 - Si `koma.json` no trae `readingDirection` y `ComicInfo.xml` tiene `<Manga>YesAndRightToLeft</Manga>`, el lector **DEBERÍA** usar `rtl`.
 - Si `koma.json` no trae `unit` ni `series`, el lector **PUEDE** deducirlos de `<Series>`, `<Volume>` y `<Number>`.
 - Si los dos ficheros traen el mismo dato, manda `koma.json`. El validador avisa si se contradicen.
+- Quien escribe el CBZ **DEBERÍA** generar o actualizar `ComicInfo.xml` a partir de `koma.json`: `Title`, `Series`, `Volume`/`Number`, `Summary`, autoría por roles (`Writer`, `Penciller`, `Inker`, `Colorist`, `Letterer`, `CoverArtist`, `Editor`), `Translator`, `Genre`, `Tags`, `LanguageISO`, `Manga` y `Pages` (portada, dobles páginas, capítulos). Así los lectores que no conocen Koma muestran los mismos datos.
 
 ### 4.3 `contents`
 
@@ -192,6 +211,7 @@ Este recorte es también la **degradación** del desbordamiento: un lector que n
 | `type` | sí | `cover`, `chapter`, `episode`, `extra`, `preface`, `afterword`, `credits`, `toc`, `preview`, `ad`, `other`, o valor propio con `x-`. |
 | `number` | no | Número como texto (`"12"`, `"12.5"`). |
 | `title` | no | `{ "idioma": "texto" }`. Cada traducción puede dar el suyo (§5). |
+| `synopsis` | no | `{ "idioma": "texto" }`: sinopsis de esta entrada (capítulo, episodio…). Cada traducción puede dar la suya (§5). |
 | `start` | sí | `id` de la primera página (incluida). |
 | `end` | sí | `id` de la última página (incluida). |
 
@@ -365,9 +385,12 @@ Cada traducción vive en su propio fichero JSON. El fichero es **autodescriptivo
 | `title` | no | Título de la publicación en esta traducción. Sustituye a `metadata.title`. |
 | `seriesTitle` | no | Título de la obra en esta traducción. Sustituye a `metadata.series.title`. |
 | `contents` | no | `id` de entrada del índice → título en esta traducción. Sustituye a `contents[].title`. |
+| `synopsis` | no | Sinopsis de la publicación en esta traducción. Sustituye a `metadata.synopsis`. |
+| `seriesSynopsis` | no | Sinopsis de la obra en esta traducción. Sustituye a `metadata.series.synopsis`. |
+| `contentsSynopsis` | no | `id` de entrada del índice → sinopsis en esta traducción. Sustituye a `contents[].synopsis`. |
 | `texts` | sí | `id` de región de texto → texto plano. Los saltos de línea se escriben `\n`. |
 
-Así dos traducciones al mismo idioma pueden titular distinto la obra y los capítulos, como suele pasar entre ediciones.
+Así dos traducciones al mismo idioma pueden titular (y resumir) distinto la obra y los capítulos, como suele pasar entre ediciones.
 
 **`source`**
 
@@ -523,7 +546,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 |---|---|---|
 | S1 | Todos los `id` del manifiesto (páginas, viñetas, regiones de texto, entradas de `contents`, traducciones) son únicos. | error |
 | S2 | `texts[].panel` apunta a una viñeta de la **misma** página. | error |
-| S3 | Las claves de `texts` de cada fichero de traducción son `id` de regiones de texto del manifiesto. Las de `contents`, `id` de entradas del índice. | error (aviso en paquetes externos) |
+| S3 | Las claves de `texts` de cada fichero de traducción son `id` de regiones de texto del manifiesto. Las de `contents` y `contentsSynopsis`, `id` de entradas del índice. | error (aviso en paquetes externos) |
 | S4 | Como mucho una traducción tiene `lettering: "image"`. | error |
 | S5 | Cada `image` y cada `href` existe en el ZIP (o en el CBZ asociado, si es un manifiesto externo). | error |
 | S6 | Ninguna imagen aparece en dos páginas, y ningún `href` en dos traducciones. | error |

@@ -1,0 +1,6 @@
+{
+  "description": "Datos de catálogo: sinopsis de obra, tomo y capítulo, autoría con roles, categorías, géneros (con uno propio x-) y etiquetas libres; sinopsis en la traducción.",
+  "valid": true,
+  "errors": [],
+  "warnings": []
+}

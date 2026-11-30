@@ -1,0 +1,8 @@
+{
+  "description": "Etiqueta de idioma no canónica en una sinopsis (es-la → es-419).",
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "S19"
+  ]
+}

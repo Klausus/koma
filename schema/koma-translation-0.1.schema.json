@@ -35,6 +35,22 @@
       "type": "string",
       "minLength": 1
     },
+    "synopsis": {
+      "description": "Sinopsis de la publicación en esta traducción. Tiene prioridad sobre metadata.synopsis.",
+      "type": "string",
+      "minLength": 1
+    },
+    "seriesSynopsis": {
+      "description": "Sinopsis de la obra en esta traducción. Tiene prioridad sobre metadata.series.synopsis.",
+      "type": "string",
+      "minLength": 1
+    },
+    "contentsSynopsis": {
+      "description": "Sinopsis de las entradas del índice en esta traducción: id de contents -> sinopsis.",
+      "type": "object",
+      "propertyNames": { "$ref": "koma-0.1.schema.json#/$defs/id" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
     "contents": {
       "description": "Títulos de las entradas del índice en esta traducción: id de contents -> título.",
       "type": "object",

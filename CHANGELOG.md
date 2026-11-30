@@ -18,6 +18,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Especificación
 
+- **Datos de catálogo (D26)**, todos opcionales: `metadata.synopsis`, `metadata.series.synopsis` y `contents[].synopsis` (por idioma); `metadata.creators` (nombre por idioma o escritura y roles); `metadata.categories` (tipo de obra: tradición y formato); `metadata.genres` (vocabulario común con `other`); `metadata.tags` (etiquetas libres por idioma). En los ficheros de traducción, `synopsis`, `seriesSynopsis` y `contentsSynopsis`. Vocabularios normativos en `spec/data/vocabulary-0.1.json`, con etiquetas en español e inglés; solo crecen. `ComicInfo.xml` pasa a ser una copia derivada de `koma.json`.
+
 - Selección de traducción (§6.3) precisada: tabla normativa de respaldo regional `spec/data/lang-fallback-0.1.json` (de Unicode CLDR 49), forma de comparación con la escritura implícita (`zh-TW` → `zh-Hant-TW`) y algoritmo en dos pasadas. Vectores en `tests/vectors/selection.json`.
 - S18 resuelve las entidades XML de `ComicInfo.xml` (`Pepper&amp;Carrot`) antes de comparar.
 - `style.background` admite `"none"`: texto pintado directamente sobre la imagen, sin tapar el original (onomatopeyas; equivale a `transparent="true"` de ACBF).

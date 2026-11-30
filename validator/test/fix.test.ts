@@ -43,7 +43,7 @@ test('jsonSpans: cada posición contiene exactamente su valor (todos los JSON de
 });
 
 test('fix en carpetas: corrige S19, S17 y BOM cambiando solo esas líneas', () => {
-  for (const name of ['w-s19-alias', 'w-s19-case', 'w-s17-decimals', 'json-bom']) {
+  for (const name of ['w-s19-alias', 'w-s19-case', 'w-s19-catalog-lang', 'w-s17-decimals', 'json-bom']) {
     const dir = join(tmp(), name);
     cpSync(join(ROOT, 'tests/conformance', name), dir, { recursive: true });
     const pkg = openDirectory(dir, { manifestOnly: true });

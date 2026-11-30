@@ -73,6 +73,11 @@ function fixText(text: string, file: string, isManifest: boolean, changes: Chang
     fixLangKeys('/metadata/title', data.metadata?.title);
     fixLangKeys('/metadata/series/title', data.metadata?.series?.title);
     (data.contents ?? []).forEach((c: any, i: number) => fixLangKeys(`/contents/${i}/title`, c?.title));
+    fixLangKeys('/metadata/synopsis', data.metadata?.synopsis);
+    fixLangKeys('/metadata/series/synopsis', data.metadata?.series?.synopsis);
+    fixLangKeys('/metadata/tags', data.metadata?.tags);
+    (data.contents ?? []).forEach((c: any, i: number) => fixLangKeys(`/contents/${i}/synopsis`, c?.synopsis));
+    (data.metadata?.creators ?? []).forEach((c: any, i: number) => fixLangKeys(`/metadata/creators/${i}/name`, c?.name));
     (data.pages ?? []).forEach((p: any, i: number) => {
       for (const kind of ['panels', 'texts']) {
         (p?.[kind] ?? []).forEach((x: any, j: number) => {
