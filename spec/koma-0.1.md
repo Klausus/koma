@@ -626,18 +626,28 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 
 | Divina | Koma |
 |---|---|
-| `readingOrder[]` (imágenes con `width`/`height`) | `pages[]` |
+| `readingOrder[]` (imágenes) | `pages[]`, con el tamaño real de cada imagen (`width`/`height` del manifiesto solo son una pista; si no coinciden, se avisa). Las páginas remotas y los recursos que no son imágenes (vídeo) no se importan. |
+| `readingOrder[0]` con `rel: "cover"` | Página `p0`, para que el índice pueda usar el id `cover`. |
+| `metadata.identifier` | `id` |
+| `metadata.title` (texto o mapa por idioma) | `metadata.title` |
 | `metadata.readingProgression: "rtl"` | `metadata.readingDirection: "rtl"` |
-| `metadata.layout: "scrolled"` | `metadata.layout: "scrolled"` |
-| `belongsTo.series` (`name`, `position`) | `metadata.series.title`, `metadata.unit.number` |
-| `toc` con `rel` `chapter` / `volume` / `episode`... | `contents[]` (rangos calculados a partir de la página de inicio de cada entrada) |
-| `properties.page: left/right/center` | `side` |
-| Guided Navigation `imgref #xywh=percent:x,y,w,h` | `rect` con valores / 100 (y el formato en píxeles dividido entre el tamaño de la imagen) |
-| roles `panel` / `speechBubble` / `shoutBubble` / `sound` | `panels[]` / `texts[]` con `kind` `speech` / `shout` / `sfx` |
-| `text` / `text.plain` + `language` | Fichero de traducción por idioma |
+| `metadata.layout: "scrolled"` (o `readingProgression: "ttb"`) | `metadata.layout: "scrolled"` |
+| `readingProgression: "btt"` | No existe en Koma: se avisa y se lee de izquierda a derecha. |
+| `belongsTo.series` (`name`, `position`) | `metadata.series.title` y `metadata.unit.number`. Divina no dice qué es la unidad: `issue` por páginas y `episode` en tira vertical. |
+| `metadata.translator` | `source.by` de la traducción rotulada en la imagen. |
+| `toc` con `rel` `chapter` / `episode` / `cover` | `contents[]`, cada entrada desde su página hasta la anterior a la siguiente. Sin `rel`, el tipo y el número se deducen del título. |
+| `toc` anidado (`volume` → `chapter`...) | Koma 0.1 no anida el índice: se conservan las entradas finales y se avisa. Otros `rel` (`issue`, `part`, `season`, `volume`) pasan a `x-<rel>`. |
+| `properties.page: left/right/center` | `side` (solo con `layout: "paged"`, S23) |
+| Documento Guided Navigation (en `links` o en `alternate` de las páginas) | Viñetas y regiones de texto. |
+| `imgref` con `#xywh=percent:x,y,w,h` o `#xywh=x,y,w,h` (píxeles) | `rect` normalizado, recortado a la imagen. |
+| rol `panel` | `panels[]` |
+| roles `bubble` / `speechBubble` / `shoutBubble` / `thoughtBubble` / `sound` / `caption` | `texts[]` con `kind` `speech` / `speech` / `shout` / `thought` / `sfx` / `caption`. Las regiones de la viñeta se asocian a ella. |
+| `text` (texto o `plain` / `ssml` + `language`) | Texto de la región en el fichero de traducción de ese idioma. El idioma de las imágenes es `lettering: "image"`; los demás, `"text"`. La misma región en varios idiomas es una sola región. |
+| `text` sin `imgref` con `#xywh` | Koma necesita la forma de cada región: no se importa y se avisa. |
 | `language: "jp"` | Se corrige a `ja`. |
-| `alternate` por idioma, formato o resolución; `transitionForward/Backward`; `sounds`; `layers`; `animations` (reproductor) | Se guardan para `variants`, `overlays`, `motion` y `audio`. En 0.1 se avisa y se descartan. |
-| Carpeta o `.divina` | Se reempaqueta como CBZ con las páginas renombradas en orden natural. |
+| `description`, `character` (accesibilidad) | No se importan en 0.1 (ver Apéndice C). |
+| `alternate` por idioma, formato o resolución; `transitionForward/Backward`; `audioref` / `videoref` | Se guardan para `variants`, `motion` y `audio`. En 0.1 se avisa y se descartan. |
+| Carpeta, `.divina` o CBZ con `manifest.json` | Se reempaqueta como CBZ con solo las páginas. Si el orden natural de los nombres no es el de lectura, se renombran (`images/000-…`, S12). El `manifest.json` y los documentos Guided Navigation no se incluyen. |
 
 ## Apéndice C (informativo): preguntas abiertas
 
@@ -646,3 +656,4 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 3. **Huellas de las imágenes** (`sha256`) en los manifiestos y paquetes externos, para detectar que el CBZ ya no coincide (por ejemplo, otra edición con distinta paginación).
 4. Si hace falta un orden de lectura de textos **por viñeta** además del orden global de la página.
 5. **Traducciones que redibujan regiones distintas.** Por ejemplo, una edición que reescribe un cartel que la otra deja en japonés. En 0.1, el manifiesto debe incluir la unión de todas las regiones. ¿Basta con eso?
+6. **Accesibilidad: descripciones y transcripción.** Guided Navigation describe cada viñeta para lectores de pantalla (`description`, `character`) y puede dar el texto de un bocadillo sin su posición. Koma 0.1 no tiene dónde guardarlo: cada texto necesita su región. ¿Un campo `description` en viñetas y páginas, y textos de transcripción sin forma?

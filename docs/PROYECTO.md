@@ -416,7 +416,7 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 Hechos en `koma-js` 0.1.0, validados con `koma-validate` en sus pruebas: carpetas/CBZ/CBR sin `koma.json` (`koma import`), el índice desde `ComicInfo.xml` y el webtoon con detección de viñetas.
 
 - [x] ACBF → Koma (`koma import` lo reconoce solo), incluida la etiqueta no estándar `<reading-direction>`. Probado en local con *Craphound*, el ejemplo oficial de ACBF (licencia no comercial, no incluido): 151 viñetas y 546 zonas de texto en dos idiomas, válido sin avisos. Reveló un hueco de la especificación, ya resuelto: el texto sin fondo (`style.background: "none"`).
-- [ ] Divina → Koma (incluido lo que solo existe en el reproductor).
+- [x] Divina → Koma (`koma import` lo reconoce solo en carpetas, `.divina` y CBZ con `manifest.json`), con Guided Navigation para viñetas y bocadillos, y lo que solo existe en el reproductor (`presentation.continuous`, transiciones). Probado en local con el ejemplo de cómic accesible de Readium (*Pepper&Carrot*): 8 páginas y 29 viñetas, válido sin avisos. Reveló un hueco: descripciones de accesibilidad y textos sin posición (pregunta abierta nº 8).
 - [x] CBZ + ComicInfo.xml → Koma básico (`unit`, `series`, índice a partir de los `Bookmark`, con ids estables `ch-<n>`), dentro del importador de `koma-js`.
 - [ ] Mokuro → Koma (regiones de texto + texto japonés), si es viable.
 - [x] Carpeta de imágenes, CBZ o CBR sin `koma.json`, de cómic o manga → Koma `paged`, eligiendo la dirección de lectura: izquierda a derecha (`ltr`) o derecha a izquierda (`rtl`). **El CBR es solo una entrada del importador**: se convierte a CBZ con `koma.json`, porque Koma exige `.cbz` (spec §2.1). Nunca se escribe un CBR con datos Koma, y los lectores Koma no tienen que saber abrir CBR. Para descomprimir RAR conviene una librería de licencia libre, como libarchive (BSD), en lugar de `unrar`, cuya licencia no es de código abierto. Páginas en orden natural de nombre, `width`/`height` leídos de las imágenes, `readingDirection` deducida de `ComicInfo.xml` si existe (`<Manga>YesAndRightToLeft</Manga>`), y dobles páginas detectadas por proporción (imagen más ancha que alta → `spread: true`).
@@ -477,6 +477,7 @@ Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras
 5. **Regiones que solo usa una traducción.** En 0.1 el manifiesto contiene la unión de todas. ¿Basta?
 6. **KOReader:** comprobar su parser JSON nativo, su zoom de viñeta actual y el rendimiento real en un Kobo o PocketBook.
 7. **Traducciones de la portada y otros textos fuera de `texts`** (título en la portada rotulada, créditos...). ¿Basta con tratarlos como regiones `sign` o `caption`?
+8. **Accesibilidad: descripciones de viñeta y transcripción** (textos sin posición). Lo reveló el importador de Divina: Guided Navigation los tiene y Koma 0.1 no puede guardarlos. Ver spec, Apéndice C.
 
 ---
 
