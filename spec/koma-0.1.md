@@ -99,6 +99,11 @@ Las rutas (`image`, `href`) son relativas a la raíz del ZIP:
 - **NO DEBEN** empezar por `/`, contener segmentos `.` o `..`, contener `\`, ni ser URLs (`https:`, `file:`...);
 - deben apuntar a un archivo que exista en el ZIP.
 
+Los nombres de las entradas del ZIP se comparan ya decodificados:
+
+- Los escritores **DEBEN** guardarlos en UTF-8 y activar la marca de UTF-8 del ZIP (bit 11 de los flags).
+- Al leer una entrada sin esa marca, se toma como UTF-8 si sus bytes son UTF-8 válido (muchas herramientas no activan la marca) y, si no, como CP437, la codificación original de ZIP. Así un manifiesto externo (§2.3) encuentra las imágenes de CBZ antiguos con nombres como `Capítulo 1/01.png`.
+
 ---
 
 ## 3. Sistema de coordenadas

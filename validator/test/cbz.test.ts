@@ -119,3 +119,15 @@ test('CBZ con ZIP64 (archivos de más de 4 GiB o con muchas entradas)', () => {
   // Otra implementación lo lee igual.
   assert.deepEqual(Object.keys(unzipSync(readFileSync(path))).sort(), Object.keys(files).sort());
 });
+
+test('nombres sin la marca UTF-8 del ZIP: CP437, como los lee koma-js (spec §2.4)', () => {
+  // «Capítulo» en CP437 (í = 0xA1), sin el bit 11: como lo dejan muchas herramientas antiguas.
+  const zip = cbz({ 'koma.json': manifest({ translations: undefined, pages: [{ id: 'p1', image: 'Capítulo 1/001.png', width: 1000, height: 1500 }] }), 'Cap_tulo 1/001.png': png(1000, 1500) });
+  const name = strToU8('Cap_tulo 1/001.png');
+  for (let i = 0; i + name.length <= zip.length; i++) {
+    if (name.every((c, k) => zip[i + k] === c)) zip[i + 3] = 0xa1;
+  }
+  const result = validatePackage(openCbzBytes(zip, 'cp437.cbz'));
+  assert.deepEqual(result.issues.filter((i) => i.rule === 'S5'), []);
+  assert.ok(result.valid, JSON.stringify(result.issues));
+});

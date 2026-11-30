@@ -45,8 +45,23 @@ interface Entry { name: string; method: number; compressedSize: number; size: nu
 const u16 = (b: Uint8Array, o: number) => b[o] | (b[o + 1] << 8);
 const u32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
 const u64 = (b: Uint8Array, o: number) => u32(b, o) + u32(b, o + 4) * 2 ** 32;
-const latin1 = new TextDecoder('latin1');
 const utf8 = new TextDecoder();
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true });
+const CP437 =
+  'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
+
+/**
+ * Nombre de una entrada (spec §2.4): UTF-8 si la entrada lo declara (bit 11) o si sus bytes son UTF-8
+ * válido (muchas herramientas no activan la marca); si no, CP437, la codificación original de ZIP.
+ */
+function decodeName(raw: Uint8Array, utf8Flag: boolean): string {
+  if (utf8Flag) return utf8.decode(raw);
+  try {
+    return strictUtf8.decode(raw);
+  } catch {
+    return Array.from(raw, (c) => (c < 128 ? String.fromCharCode(c) : CP437[c - 128])).join('');
+  }
+}
 
 export interface ZipLimits { maxEntries: number; maxTotalBytes: number }
 
@@ -85,7 +100,7 @@ export class ZipFile {
       let compressedSize = u32(cd, p + 20), size = u32(cd, p + 24), localHeaderOffset = u32(cd, p + 42);
       const nameLen = u16(cd, p + 28), extraLen = u16(cd, p + 30), commentLen = u16(cd, p + 32);
       const rawName = cd.subarray(p + 46, p + 46 + nameLen);
-      const name = (flags & 0x800 ? utf8 : latin1).decode(rawName);
+      const name = decodeName(rawName, (flags & 0x800) !== 0);
       // Campo extra ZIP64: solo trae los valores que en la cabecera valen 0xFFFFFFFF, en este orden.
       for (let e = p + 46 + nameLen; e + 4 <= p + 46 + nameLen + extraLen;) {
         const id = u16(cd, e), len = u16(cd, e + 2);
