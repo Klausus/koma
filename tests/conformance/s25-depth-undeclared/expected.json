@@ -1,0 +1,6 @@
+{
+  "description": "Una página usa depth sin declarar la extensión en extensions.",
+  "valid": false,
+  "errors": ["S25"],
+  "warnings": []
+}

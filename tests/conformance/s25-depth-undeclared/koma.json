@@ -1,0 +1,11 @@
+{
+  "koma": "0.1",
+  "metadata": {
+    "series": { "title": { "es": "Prueba" } },
+    "unit": { "type": "oneshot" },
+    "readingDirection": "ltr"
+  },
+  "pages": [
+    { "id": "p1", "image": "001.png", "width": 1000, "height": 1500, "depth": "depth/001.png" }
+  ]
+}

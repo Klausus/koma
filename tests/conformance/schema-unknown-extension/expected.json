@@ -1,0 +1,6 @@
+{
+  "description": "Extensión que no es oficial ni privada (sin x-).",
+  "valid": false,
+  "errors": ["SCHEMA"],
+  "warnings": []
+}

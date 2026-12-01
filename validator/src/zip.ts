@@ -125,6 +125,21 @@ export class ZipFile {
     return [...this.entries.keys()];
   }
 
+  /**
+   * Datos de una entrada guardada sin comprimir, como fuente de bytes propia (para leer un ZIP dentro
+   * de otro, como `koma.pack`, spec §2.5). `stored: false` si la entrada está comprimida.
+   */
+  storedSource(name: string): { stored: true; source: ByteSource } | { stored: false } | undefined {
+    const e = this.entries.get(name);
+    if (!e) return undefined;
+    if (e.method !== 0) return { stored: false };
+    const local = this.src.read(e.localHeaderOffset, 30);
+    if (u32(local, 0) !== 0x04034b50) return undefined;
+    const start = e.localHeaderOffset + 30 + u16(local, 26) + u16(local, 28);
+    const src = this.src;
+    return { stored: true, source: { size: e.size, read: (o, n) => src.read(start + o, Math.max(0, Math.min(n, e.size - o))) } };
+  }
+
   /** Contenido descomprimido de una entrada, o undefined si no existe o no se puede leer. */
   read(name: string): Uint8Array | undefined {
     return this.readUpTo(name, Infinity);

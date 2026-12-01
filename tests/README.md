@@ -18,7 +18,7 @@ Cada caso es una carpeta con:
 }
 ```
 
-`errors` y `warnings` son los conjuntos de reglas (sin repetir) que deben aparecer: `JSON`, `SCHEMA` o `S1`–`S23` (spec §7). Un validador conforme debe producir **exactamente** esas reglas al validar la carpeta sin exigir imágenes (`--manifest-only`).
+`errors` y `warnings` son los conjuntos de reglas (sin repetir) que deben aparecer: `JSON`, `SCHEMA` o `S1`–`S26` (spec §7). Un validador conforme debe producir **exactamente** esas reglas al validar la carpeta sin exigir imágenes (`--manifest-only`).
 
 Prefijos de los nombres:
 

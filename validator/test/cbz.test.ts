@@ -131,3 +131,61 @@ test('nombres sin la marca UTF-8 del ZIP: CP437, como los lee koma-js (spec §2.
   assert.deepEqual(result.issues.filter((i) => i.rule === 'S5'), []);
   assert.ok(result.valid, JSON.stringify(result.issues));
 });
+
+// Extensión depth (§10.1) y koma.pack (§2.5)
+
+/** Cabecera PNG mínima en escala de grises (tipo de color 0). */
+function grayPng(width: number, height: number, color = 0): Uint8Array {
+  const b = png(width, height);
+  b[25] = color;
+  return b;
+}
+
+const depthManifest = (depth = 'depth/001.png') =>
+  manifest({ extensions: ['depth'], pages: [{ ...manifest().pages[0], depth }, manifest().pages[1]] });
+
+/** CBZ con koma.pack; `level` 0 lo guarda sin comprimir. */
+function cbzWithPack(pack: Record<string, Uint8Array>, level: 0 | 6 = 0, m: object = depthManifest()) {
+  return zipSync({
+    'koma.json': strToU8(JSON.stringify(m)), 'koma/es.json': strToU8(JSON.stringify(es)),
+    '001.png': png(1000, 1500), '002.png': png(1000, 1500),
+    'koma.pack': [zipSync(pack, { level: 0 }), { level }],
+  });
+}
+
+test('depth: mapa de profundidad en koma.pack sin comprimir', () => {
+  const r = validatePackage(openCbzBytes(cbzWithPack({ 'depth/001.png': grayPng(512, 768) }), 'd.cbz'));
+  assert.deepEqual(r.issues, []);
+});
+
+test('S24: koma.pack comprimido dentro del CBZ', () => {
+  const r = validatePackage(openCbzBytes(cbzWithPack({ 'depth/001.png': grayPng(512, 768) }, 6), 'd.cbz'));
+  assert.ok(rules(r, 'error').includes('S24'));
+});
+
+test('S24: koma.pack que no es un ZIP', () => {
+  const bytes = zipSync({
+    'koma.json': strToU8(JSON.stringify(manifest())), 'koma/es.json': strToU8(JSON.stringify(es)),
+    '001.png': png(1000, 1500), '002.png': png(1000, 1500), 'koma.pack': [strToU8('no soy un zip'), { level: 0 }],
+  });
+  assert.deepEqual(rules(validatePackage(openCbzBytes(bytes, 'd.cbz')), 'error'), ['S24']);
+});
+
+test('S25: el mapa no está en koma.pack', () => {
+  const r = validatePackage(openCbzBytes(cbzWithPack({ 'depth/002.png': grayPng(512, 768) }), 'd.cbz'));
+  assert.deepEqual(rules(r, 'error'), ['S25']);
+});
+
+test('S26: mapa en color o con otra proporción', () => {
+  const color = validatePackage(openCbzBytes(cbzWithPack({ 'depth/001.png': grayPng(512, 768, 6) }), 'd.cbz'));
+  assert.deepEqual(rules(color, 'warning'), ['S26']);
+  const ratio = validatePackage(openCbzBytes(cbzWithPack({ 'depth/001.png': grayPng(768, 768) }), 'd.cbz'));
+  assert.deepEqual(rules(ratio, 'warning'), ['S26']);
+});
+
+test('depth: el pack externo aporta el mapa que falta en el interno', () => {
+  const bytes = cbzWithPack({});
+  const pack = { file: 'd.koma.pack', raw: zipSync({ 'depth/001.png': grayPng(512, 768) }, { level: 0 }) };
+  const r = validatePackage(openCbzBytes(bytes, 'd.cbz', {}, { translations: [], pack }));
+  assert.deepEqual(r.issues, []);
+});

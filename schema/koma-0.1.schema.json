@@ -15,7 +15,7 @@
       "minLength": 1
     },
     "extensions": {
-      "description": "Extensiones que usa este archivo. En 0.1 no hay extensiones oficiales; solo se admiten las privadas (x-).",
+      "description": "Extensiones que usa este archivo: las oficiales (depth, §10.1) y las privadas (x-).",
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/extensionName" }
@@ -65,8 +65,10 @@
       "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
     },
     "extensionName": {
-      "type": "string",
-      "pattern": "^x-[a-z0-9][a-z0-9.-]*$"
+      "anyOf": [
+        { "enum": ["depth"] },
+        { "type": "string", "pattern": "^x-[a-z0-9][a-z0-9.-]*$" }
+      ]
     },
     "openToken": {
       "description": "Valor propio de un vocabulario abierto.",
@@ -359,6 +361,10 @@
           "description": "Regiones de texto en orden de lectura de la página. Su contenido está en los ficheros de traducción.",
           "type": "array",
           "items": { "$ref": "#/$defs/text" }
+        },
+        "depth": {
+          "description": "Extensión depth (§10.1): ruta del mapa de profundidad dentro de koma.pack (§2.5). PNG en escala de grises; blanco es lo más cercano.",
+          "$ref": "#/$defs/path"
         }
       },
       "patternProperties": { "^x-": true },

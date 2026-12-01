@@ -18,7 +18,7 @@ function parseJson(raw: Uint8Array, file: string, issues: Issue[]): unknown {
   }
 }
 
-/** Valida un paquete Koma completo: esquemas y reglas semánticas S1–S23. */
+/** Valida un paquete Koma completo: esquemas y reglas semánticas S1–S26. */
 export function validatePackage(pkg: Package): Result {
   const issues: Issue[] = [];
   const done = (): Result => ({ label: pkg.label, valid: !issues.some((i) => i.level === 'error'), issues });
@@ -56,6 +56,8 @@ export function validatePackage(pkg: Package): Result {
     if (!errs.length) translations.push({ file: ext.file, data, external: true });
   }
 
+  for (const p of pkg.packIssues ?? []) issues.push({ rule: 'S24', level: 'error', file: p.file, path: '', message: p.message });
+
   issues.push(...checkSemantics({
     manifest: m,
     manifestFile: pkg.manifestFile,
@@ -63,6 +65,7 @@ export function validatePackage(pkg: Package): Result {
     files: pkg.files,
     manifestOnly: pkg.manifestOnly,
     comicInfo: pkg.comicInfo,
+    packs: pkg.packs ?? [],
     imageSize: (path) => {
       // Primero solo el principio de la imagen (64 KB, luego 1 MB); entera si no basta.
       const attempts = pkg.readHead ? [64 * 1024, 1024 * 1024, Infinity] : [Infinity];

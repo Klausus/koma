@@ -8,7 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Herramientas
 
-- Validador de referencia `koma-validate` (`validator/`): esquemas + reglas S1–S23 sobre CBZ, carpetas o `koma.json`, con manifiesto y traducciones externos.
+- Validador de referencia `koma-validate` (`validator/`): esquemas + reglas S1–S26 sobre CBZ, carpetas o `koma.json`, con manifiesto y traducciones externos.
 - Batería de conformidad (`tests/conformance/`) y vectores de comportamiento (`tests/vectors/`) para cualquier implementación.
 - Integración continua con GitHub Actions.
 - Ejemplo con imágenes reales `examples/peppercarrot-ep01` (Pepper&Carrot, CC BY 4.0) y su generador `tools/peppercarrot/build_example.py`.
@@ -25,6 +25,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `style.background` admite `"none"`: texto pintado directamente sobre la imagen, sin tapar el original (onomatopeyas; equivale a `transparent="true"` de ACBF).
 - `source.tool` con `type: "original"` indica el OCR que transcribió el texto de la imagen (p. ej. Mokuro).
 - Apéndice B: importadores de Divina (con Guided Navigation), Mokuro y PDF descritos según su implementación en koma-js.
+- **`koma.pack` (§2.5)**: los recursos de las extensiones van en un ZIP sin comprimir dentro del CBZ, o en `<nombre>.koma.pack` junto a él, para que los lectores clásicos no los muestren como páginas. Regla S24.
+- **Primera extensión oficial, `depth` (§10.1)**: mapa de profundidad por página (`pages[].depth`, PNG gris dentro de `koma.pack`) para el efecto de paralaje. El lector deja quietos los bordes de las viñetas, las calles y los textos; si no conoce la extensión, la página se ve plana. Reglas S25 y S26. `extensions` admite `depth` además de los valores `x-`.
 - §2.4: cómo leer los nombres de las entradas del ZIP. Los escritores usan UTF-8 con su marca; sin la marca, UTF-8 si los bytes lo son y, si no, CP437. Con ello, un manifiesto externo encuentra las imágenes de CBZ antiguos con nombres acentuados. `koma-validate` los leía como Latin-1, lo que no coincidía con koma-js.
 - S9 compara las etiquetas de idioma en forma canónica: `es-la` en el manifiesto y `es-LA` en el fichero ya no son un error (solo el aviso S19).
 

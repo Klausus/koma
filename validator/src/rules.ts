@@ -1,7 +1,7 @@
-// Reglas semánticas S1–S23 (spec §7). Solo se ejecutan sobre datos que ya pasan los esquemas.
+// Reglas semánticas S1–S26 (spec §7). Solo se ejecutan sobre datos que ya pasan los esquemas.
 import { extent, maxDecimals, selfIntersects, stripLayout, stripY, type Shape } from './geometry.ts';
 import { canonicalLang, suspiciousLang } from './lang.ts';
-import type { Issue, Level } from './types.ts';
+import type { Issue, Level, Pack } from './types.ts';
 
 const EPS = 0.001;
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif|jxl|bmp)$/i;
@@ -23,6 +23,8 @@ export interface SemanticInput {
   manifestOnly: boolean;
   imageSize?: (path: string) => { width: number; height: number } | undefined;
   comicInfo?: string;
+  /** `koma.pack` abiertos, en orden de búsqueda (spec §2.5). */
+  packs?: Pack[];
 }
 
 export function checkSemantics(input: SemanticInput): Issue[] {
@@ -117,6 +119,32 @@ export function checkSemantics(input: SemanticInput): Issue[] {
     if (p.side !== undefined || p.spread !== undefined)
       add('S23', 'warning', `/pages/${i}`, 'En layout "scrolled" no se aplican side ni spread; se ignorarán.');
   });
+
+  // S25, S26: extensión depth (§10.1)
+  const withDepth = pages.map((p, i) => [p, i] as const).filter(([p]) => p.depth !== undefined);
+  if (withDepth.length && !(m.extensions ?? []).includes('depth'))
+    add('S25', 'error', '/extensions', 'Hay páginas con "depth", pero "depth" no está en "extensions" (spec §10.1).');
+  if (!input.manifestOnly) {
+    for (const [p, i] of withDepth) {
+      const pack = (input.packs ?? []).find((k) => k.files.has(p.depth));
+      if (!pack) {
+        add('S25', 'error', `/pages/${i}/depth`, `El mapa de profundidad «${p.depth}» no está en koma.pack.`);
+        continue;
+      }
+      const head = pack.readHead(p.depth, 33);
+      const isPng = !!head && head.length >= 26 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47 && head[12] === 0x49 && head[13] === 0x48;
+      if (!isPng) {
+        add('S26', 'warning', `/pages/${i}/depth`, `«${p.depth}» no es un PNG.`);
+        continue;
+      }
+      const dv = new DataView(head.buffer, head.byteOffset, head.byteLength);
+      const w = dv.getUint32(16), h = dv.getUint32(20), bits = head[24], color = head[25];
+      if (color !== 0 || (bits !== 8 && bits !== 16))
+        add('S26', 'warning', `/pages/${i}/depth`, `«${p.depth}» debe ser un PNG en escala de grises de 8 o 16 bits, sin alfa.`);
+      if (w && h && Math.abs(w / h - p.width / p.height) / (p.width / p.height) > 0.01)
+        add('S26', 'warning', `/pages/${i}/depth`, `El mapa «${p.depth}» (${w}×${h}) no tiene la proporción de su página (${p.width}×${p.height}).`);
+    }
+  }
 
   // S10: índice de contenidos
   const pageIndex = new Map(pages.map((p, i) => [p.id, i]));

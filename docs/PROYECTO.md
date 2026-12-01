@@ -309,6 +309,7 @@ D1–D25 se tomaron el 2026-11-29. Las posteriores llevan su fecha.
 | D27 | (2026-11-30) **Editor `koma-studio`**: Svelte 5, Vite y TypeScript; **local primero**, sin servidor (aplicación web instalable y, más adelante, escritorio con Tauri). Usa el código de `koma-js` directamente y el validador de referencia de este repositorio (el del submódulo de `koma-js`), en vivo mientras se edita. Al abrir un cómic, un asistente lee todos los metadatos y pide confirmar o completar lo esencial. | Los cómics no salen nunca del equipo, y la misma aplicación sirve en el navegador, instalada y, después, en escritorio. Con el validador de referencia, lo que el editor da por bueno es lo que la especificación exige. |
 | D28 | (2026-12-01) **OCR con PaddleOCR** (modelos PP-OCRv5 de reconocimiento, versión ONNX oficial de PaddlePaddle) sobre ONNX Runtime Web, en el equipo del usuario. Las líneas de cada región las separa el editor, sin modelo de detección. Motor e idiomas **no van incluidos**: se ofrecen al arrancar y, si falta algo, al usar el OCR, y en Ajustes se elige qué instalar. En español, los signos de apertura (¡ ¿) se reconocen por su forma y la ortografía repone los que faltan. Para manga japonés en vertical, **manga-ocr** en la aplicación de escritorio, siempre como descarga voluntaria. | Buen equilibrio entre calidad y peso para alfabeto latino, chino, coreano y cirílico (motor de 15 MB y de 8 a 17 MB por idioma), con licencias libres. Quien no usa el OCR no descarga nada. manga-ocr es mucho mejor en manga, pero pesa demasiado para imponerlo. Descartados: Tesseract (sin datos de su calidad con rotulado de cómic, y su documentación avisa de malos resultados con letra a mano) y el SDK oficial de PaddleOCR para navegador (añade OpenCV.js: unos 24 MB más). |
 | D29 | (2026-12-01) Nombres de las entradas del ZIP ([spec §2.4](../spec/koma-0.1.md#24-rutas)): los escritores usan UTF-8 con su marca; al leer una entrada sin ella, UTF-8 si los bytes lo son y, si no, CP437. | Es lo que dice la norma ZIP y lo que hacen las herramientas. Sin una regla común, un manifiesto externo no encontraba las imágenes de un CBZ antiguo con nombres acentuados (el validador las leía como Latin-1 y `koma-js` como CP437). |
+| D30 | (2026-12-01) **Paralaje por profundidad: primera extensión oficial, `depth`** ([spec §10.1](../spec/koma-0.1.md#101-profundidad-depth)), y **recursos de las extensiones en `koma.pack`** ([spec §2.5](../spec/koma-0.1.md#25-recursos-de-las-extensiones-komapack)), un ZIP sin comprimir dentro del CBZ, o `<nombre>.koma.pack` junto a él. Cada página puede llevar un mapa de profundidad: PNG gris, blanco cerca, unos 768 px en el lado largo, normalizado en cada viñeta. El editor lo calcula en el equipo con **Depth Anything V2 Small** cuantizado a int8 (27 MB, Apache-2.0), con WebGPU si lo hay y, si no, en la CPU. Se calcula viñeta a viñeta con los polígonos del manifiesto. El modelo se instala aparte, como el OCR. El lector no usa ningún modelo: pinta con **WebGL2** la página y el mapa, y deja quietos los bordes, las calles y los textos. Se controla con el giroscopio, el puntero o en automático; el seguimiento de la cara con la cámara, al final. | Probado con Akira, Evangelion y Solo Leveling: el modelo separa bien las figuras del fondo incluso en blanco y negro. Por viñeta queda mucho mejor que con la página entera, y conocer los textos permite que no se muevan, algo que no pueden hacer las herramientas existentes. Cuesta unos 30–60 KB por página y menos de 1 s por viñeta en la CPU. El int8 da mapas prácticamente iguales al fp32 (99 MB). WebGL2 funciona en todos los navegadores actuales; WebGPU solo aporta velocidad al calcular. Inspiración: `antfu/img-auto-parallax` (MIT) y ParaReader; no se usan como dependencias. Descartado el detector de viñetas YOLO de ParaReader: es AGPL y está entrenado con Manga109-s, de uso no comercial. `koma.pack` es una solución provisional: queda por comprobar con lectores reales. |
 
 ---
 
@@ -378,7 +379,8 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 - **Detección automática en el editor** (hecha, en `koma-js` y `koma-studio`):
   - viñetas por zonas de tinta separadas por huecos, con orden de lectura por cortes X-Y según el `readingDirection`;
   - bocadillos y cartelas por zonas claras cerradas con letras dentro, usando el tamaño de letra del rotulado para no confundirlos con el dibujo;
-  - OCR con PaddleOCR (D28).
+  - OCR con PaddleOCR (D28);
+  - mapas de profundidad con Depth Anything V2 Small (D30).
 
   Todo propone y el usuario corrige. manga-ocr queda para el japonés vertical en la aplicación de escritorio.
 
@@ -460,12 +462,13 @@ Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-stu
 - [ ] Traducción en paralelo: original y traducción en dos columnas, recorriendo los bocadillos con el teclado.
 - [ ] Editar el índice de capítulos y la ficha en el propio editor (hoy, solo desde el asistente).
 - [ ] Modo tira vertical: ver la tira completa, y cortar o volver a cortar los tramos entre viñetas.
+- [ ] Profundidad (D30): calcular los mapas por página o para todo el tomo, verlos, guardarlos en `koma.pack` y probar el paralaje en la vista de lectura.
 - [ ] Aplicación de escritorio con Tauri, con manga-ocr como descarga voluntaria.
 - [ ] *(Más adelante)* Demo pública sin servidor (GitHub Pages).
 
 ### Fase 4: lectores (`koma-reader`, `koma-koplugin`)
 
-- [ ] Lector web (PWA): niveles 1 y 2, traducción automática opcional.
+- [ ] Lector web (PWA): niveles 1 y 2, traducción automática opcional, y paralaje `depth` (D30) con giroscopio, puntero o automático.
 - [ ] Escritorio (Tauri) y móvil (Tauri Mobile o Capacitor).
 - [ ] Plugin de KOReader: nivel 1, y nivel 2 si es viable.
 - [ ] Modo E Ink: sin animaciones, refresco controlado.
@@ -478,7 +481,9 @@ Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-stu
 
 ### Fase 6: extensiones
 
-Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras)): `variants` → `overlays` → `notes` → `motion` → `audio` → `branching` → `rich-text`.
+`depth` (D30) ya está en la especificación. Las demás, por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras)): `variants` → `overlays` → `notes` → `motion` → `audio` → `branching` → `rich-text`.
+
+- [ ] Paralaje con seguimiento de la cara por la cámara (`depth`, D30), opcional y al final.
 
 ---
 
@@ -494,13 +499,13 @@ Por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras
 | `branching` | Saltos de "elige tu aventura", por `id`. | Lectura lineal. |
 | `rich-text` | Énfasis y estilos dentro del texto, como rangos (no marcado). | Texto plano. |
 
-**Requisito previo:** resolver dónde se guardan las imágenes y el audio de las extensiones sin que un lector clásico los muestre como páginas (pregunta 1 de [§14, "Preguntas abiertas"](#14-preguntas-abiertas)).
+Las imágenes de las extensiones van en `koma.pack` (D30), de momento de forma provisional (pregunta 1 de [§14, "Preguntas abiertas"](#14-preguntas-abiertas)).
 
 ---
 
 ## 14. Preguntas abiertas
 
-1. **Recursos de las extensiones.** Propuesta: guardarlos en un ZIP interno sin comprimir (`koma.pack`). Los lectores clásicos lo ignoran y el lector Koma lo lee directamente dentro del archivo. Falta validarlo con lectores reales (KOReader, CDisplayEx, YACReader, Komga...).
+1. **Recursos de las extensiones.** Adoptado de forma provisional: `koma.pack`, un ZIP sin comprimir dentro del CBZ (D30, spec §2.5). Falta comprobar que los lectores reales lo ignoran (KOReader, CDisplayEx, YACReader, Komga...), y decidir si los recursos pesados (variantes, audio) van también ahí.
 2. **Encuadre explícito de viñeta** (`view`) para viñetas muy grandes o para centrar un detalle.
 3. **Huellas de las imágenes** (`sha256`) en manifiestos y paquetes externos, para detectar que el CBZ no coincide (otra edición, otra paginación).
 4. **Orden de lectura de textos por viñeta**, además del orden global de la página.

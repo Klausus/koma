@@ -52,6 +52,7 @@ mi-tomo.cbz
 │   ├── ja.json            ← una traducción por fichero
 │   ├── es-ES-2005.json
 │   └── es-419-faro.json
+├── koma.pack              ← opcional: recursos de las extensiones (§2.5)
 ├── 001.jpg
 ├── 002.jpg
 └── ...
@@ -71,7 +72,7 @@ mi-tomo.cbz
 Los lectores clásicos muestran las imágenes **en orden alfabético por nombre**. Por eso:
 
 - el orden de `pages` **DEBERÍA** coincidir con el orden natural de los nombres de archivo (001.jpg, 002.jpg...). El validador avisa si no coincide;
-- el archivo **NO DEBERÍA** contener imágenes que no sean páginas. Un lector clásico las mostraría como páginas. (Esto condiciona el diseño de las futuras extensiones; ver Apéndice C.) Los ficheros JSON no les afectan.
+- el archivo **NO DEBERÍA** contener imágenes que no sean páginas. Un lector clásico las mostraría como páginas. Las imágenes de las extensiones van en `koma.pack` (§2.5). Los ficheros JSON no les afectan.
 
 ### 2.3 Ficheros externos (sidecar)
 
@@ -81,6 +82,7 @@ Se pueden añadir datos Koma a un CBZ existente sin volver a empaquetarlo:
 Mi tomo.cbz
 Mi tomo.koma.json             ← manifiesto externo
 Mi tomo.koma.fansub-x.json    ← paquete de traducción externo
+Mi tomo.koma.pack             ← recursos de extensiones externos (§2.5)
 ```
 
 - **Manifiesto externo:** `<nombre>.koma.json`, en la misma carpeta que el CBZ.
@@ -103,6 +105,18 @@ Los nombres de las entradas del ZIP se comparan ya decodificados:
 
 - Los escritores **DEBEN** guardarlos en UTF-8 y activar la marca de UTF-8 del ZIP (bit 11 de los flags).
 - Al leer una entrada sin esa marca, se toma como UTF-8 si sus bytes son UTF-8 válido (muchas herramientas no activan la marca) y, si no, como CP437, la codificación original de ZIP. Así un manifiesto externo (§2.3) encuentra las imágenes de CBZ antiguos con nombres como `Capítulo 1/01.png`.
+
+### 2.5 Recursos de las extensiones (`koma.pack`)
+
+Algunas extensiones necesitan imágenes que no son páginas, como los mapas de profundidad (§10.1). Si estuvieran sueltas en el ZIP, un lector clásico las mostraría como páginas (§2.2). Por eso van en **`koma.pack`**, un ZIP dentro del CBZ:
+
+- Está en la raíz del CBZ y se llama exactamente `koma.pack`. Los lectores clásicos lo ignoran porque no es una imagen.
+- **DEBE** guardarse sin comprimir (método *stored*). Así el lector lo lee directamente por desplazamiento, sin extraerlo.
+- Sus entradas **DEBERÍAN** guardarse también sin comprimir, porque son imágenes ya comprimidas.
+- Las rutas que apuntan dentro del pack siguen las reglas de §2.4, relativas a la raíz del pack. Cada campo que apunta al pack lo dice expresamente (por ejemplo, `pages[].depth`).
+- Solo contiene recursos. Un `koma.json` o un `koma.pack` dentro del pack no tienen ningún efecto.
+- **Pack externo:** `<nombre>.koma.pack`, junto al CBZ (§2.3). Si existe, las rutas se buscan primero en él y después en el `koma.pack` interno. Así se pueden añadir recursos a un CBZ sin volver a empaquetarlo.
+- Un lector que no usa ninguna extensión puede ignorar el pack.
 
 ---
 
@@ -147,7 +161,7 @@ Este recorte es también la **degradación** del desbordamiento: un lector que n
 |---|---|---|
 | `koma` | sí | Versión de la especificación. En este documento, `"0.1"`. |
 | `id` | recomendado | Identificador estable de **esta publicación** (URN UUID, ISBN...). |
-| `extensions` | no | Extensiones que usa el archivo (§8.2). |
+| `extensions` | no | Extensiones que usa el archivo (§8.2): `depth` (§10.1) o privadas con `x-`. |
 | `metadata` | no | Identidad y presentación (§4.2). |
 | `contents` | no | Índice de capítulos y secciones (§4.3). |
 | `translations` | no* | Traducciones disponibles (§4.4). *Obligatorio si alguna página tiene `texts`. |
@@ -308,6 +322,7 @@ Reglas:
 | `spread` | no | `true` si la imagen ya contiene dos páginas enfrentadas. |
 | `panels` | no | Viñetas **en orden de lectura** (§4.6). |
 | `texts` | no | Regiones de texto **en orden de lectura** de la página (§4.7). |
+| `depth` | no | Extensión `depth`: ruta del mapa de profundidad dentro de `koma.pack` (§10.1). |
 
 ### 4.6 `panels`
 
@@ -573,6 +588,9 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 | S21 | Dos traducciones con el mismo `lang` tienen `label` distintos. Sin `label` el usuario no puede distinguirlas. | aviso |
 | S22 | Con `layout: "scrolled"`, todas las páginas tienen el mismo `width`. Es aviso en general y **error** si alguna forma desborda a otro tramo (§6.5.1). | aviso / error |
 | S23 | Con `layout: "scrolled"`, ninguna página usa `side` ni `spread` (se ignorarían). | aviso |
+| S24 | `koma.pack` es un ZIP válido y está guardado sin comprimir dentro del CBZ (§2.5). | error |
+| S25 | Si alguna página usa `depth`, `extensions` incluye `"depth"`. Cada `pages[].depth` existe en `koma.pack`. | error |
+| S26 | Cada mapa de profundidad es un PNG en escala de grises con la proporción de su página (±1 %). | aviso |
 
 ---
 
@@ -589,7 +607,7 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 - Las funciones que no son core (overlays, notas, transiciones, audio...) se definen como **extensiones con nombre**. Cada una tiene su propia sección en la especificación, su esquema y su regla de degradación.
 - Un archivo declara en `extensions` las que usa.
 - Un lector que no conoce una extensión **DEBE** comportarse como si no existiera. Por eso ninguna extensión puede romper la lectura core.
-- En 0.1 no hay extensiones oficiales.
+- Extensiones oficiales en 0.1: `depth` (§10.1).
 
 ### 8.3 Campos privados `x-`
 
@@ -610,6 +628,29 @@ Son reglas que JSON Schema no puede expresar. Un validador Koma **DEBE** comprob
 - **Imágenes:** limitar las dimensiones máximas antes de decodificar, usando `width`/`height` y la cabecera de la imagen.
 - **Paquetes de traducción externos:** son datos de terceros. Se validan igual que los internos, y su texto nunca se interpreta como marcado.
 - **Texto:** el contenido es texto plano. Nunca se interpreta como HTML ni como marcado.
+
+---
+
+## 10. Extensiones
+
+### 10.1 Profundidad (`depth`)
+
+Cada página puede llevar un mapa de profundidad. Con él, el lector desplaza el dibujo de cada viñeta según la profundidad, al inclinar el dispositivo, al mover el puntero o en un movimiento automático (efecto de paralaje).
+
+**En el archivo:**
+
+- El manifiesto declara `"depth"` en `extensions`.
+- Cada página que tenga mapa lo indica en **`pages[].depth`**: la ruta del mapa **dentro de `koma.pack`** (§2.5). Las páginas sin `depth` se muestran planas.
+- El mapa es un **PNG en escala de grises** de 8 o 16 bits, sin alfa. Blanco es lo más cercano y negro lo más lejano. Los valores son relativos y no tienen unidades.
+- Tiene la misma proporción que su página (±1 %). El tamaño es libre, porque el lector lo escala. Se **RECOMIENDAN** 768 px en el lado largo; en `layout: "scrolled"`, unos 540 px de ancho.
+- La profundidad **DEBERÍA** normalizarse en cada viñeta por separado, de modo que cada viñeta use todo el rango. Los valores fuera de las viñetas no se usan.
+
+**En el lector:**
+
+- El efecto es opcional. El usuario **DEBE** poder desactivarlo, y el lector **DEBERÍA** desactivarlo si el sistema pide reducir el movimiento. En tinta electrónica no se aplica.
+- Solo se mueve el interior de las viñetas. Quedan quietos, con una transición suave, los bordes de cada viñeta, el espacio entre viñetas y las regiones de `texts`, para que el texto se lea sin moverse. Una página sin viñetas es una sola región.
+- Una viñeta nunca muestra píxeles de otra.
+- **Degradación:** la página se muestra plana.
 
 ---
 
@@ -746,7 +787,7 @@ Muchos cómics se distribuyen en PDF cuyas páginas son imágenes. El PDF solo e
 
 ## Apéndice C (informativo): preguntas abiertas
 
-1. **Recursos de las extensiones sin romper lectores clásicos.** Overlays, variantes y audio añaden imágenes que un lector de CBZ mostraría como páginas. Propuesta: guardarlos en un ZIP interno sin comprimir (`koma.pack`). Los lectores clásicos lo ignoran por la extensión, y el lector Koma lo lee directamente por desplazamiento dentro del archivo.
+1. **Recursos de las extensiones sin romper lectores clásicos.** Resuelto de forma provisional con `koma.pack` (§2.5), que ya usa `depth`. Queda abierto si los recursos pesados (variantes de página completas, audio) deben ir también ahí o en ficheros aparte.
 2. **Encuadre explícito de viñeta** (`view`) para viñetas muy grandes o para centrar un detalle.
 3. **Huellas de las imágenes** (`sha256`) en los manifiestos y paquetes externos, para detectar que el CBZ ya no coincide (por ejemplo, otra edición con distinta paginación).
 4. Si hace falta un orden de lectura de textos **por viñeta** además del orden global de la página.
