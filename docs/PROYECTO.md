@@ -276,7 +276,7 @@ Resumen (versión normativa en [spec §1, "Objetivo y principios"](../spec/koma-
 
 ## 9. Registro de decisiones
 
-Todas tomadas el 2026-11-29.
+D1–D25 se tomaron el 2026-11-29. Las posteriores llevan su fecha.
 
 | # | Decisión | Por qué |
 |---|---|---|
@@ -305,7 +305,10 @@ Todas tomadas el 2026-11-29.
 | D23 | El repositorio está en la cuenta personal **`github.com/Klausus/koma`**, y los esquemas se sirven en `https://klausus.github.io/koma/schema/`. | Es lo más rápido de montar. Mover el proyecto a una organización más adelante reduce el riesgo de depender de una sola persona, aunque obligaría a cambiar los `$id` (aceptable mientras la versión sea 0.x). Se valoró un dominio propio (`koma.klausus.dev`) y se descartó para no añadir configuración. Convive con el sitio personal `klausus.github.io` (sin dominio propio): ese sitio no debe crear una ruta `/koma`. Si algún día recibe un dominio propio, GitHub redirigirá también `klausus.github.io/koma/...` a ese dominio. |
 | D24 | Varios repositorios. **`koma`** (este): especificación, esquemas, datos, ejemplos, pruebas de conformidad, vectores de comportamiento y **validador de referencia**. **`koma-js`**: librería TypeScript e importadores. **`koma-studio`**: editor. **`koma-reader`**: lector. **`koma-koplugin`**: plugin de KOReader. Todos con guion como separador. | El validador es la especificación hecha ejecutable: tiene que cambiar en el mismo PR que ella. Las aplicaciones tienen ciclos propios y no deben arrastrar a la especificación. Los vectores compartidos garantizan que TypeScript y Lua se comporten igual sin compartir código. |
 | D25 | La selección de traducción usa una **tabla normativa propia** (`spec/data/lang-fallback-0.1.json`), generada a partir de Unicode CLDR 49: los *parent locales* completos más las escrituras implícitas del chino (`zh-TW` → `zh-Hant-TW`, `zh` → `zh-Hans`). El algoritmo tiene dos pasadas: primero cadena de respaldo y mismo idioma y escritura; después, solo si nada coincide, mismo idioma con otra escritura. | El plugin de KOReader no puede incluir CLDR entero, y sin datos comunes cada implementación elegiría distinto. Fijar la tabla y la versión de CLDR hace la selección reproducible y comprobable con vectores. La segunda pasada respeta el orden del usuario: quien pide `zh-Hant, en` recibe inglés antes que chino simplificado. Datos de CLDR verificados que contradicen la intuición: `en-CA` no hereda de `en-001`; `zh-Hant` no hereda de `zh`. |
-| D26 | **Koma también guarda el catálogo**, todo opcional: sinopsis de la obra, de la publicación y de cada capítulo (por idioma, y cada traducción puede traer las suyas); autoría con roles (`story-and-art`, `story`, `art`, `pencils`…, con el nombre en varias escrituras); categorías (`manga`, `manhwa`, `european`, `webtoon`, `4koma`…, combinables); géneros de un vocabulario común con `other`; y etiquetas libres por idioma. Los vocabularios están en `spec/data/vocabulary-0.1.json`, con etiquetas en español e inglés, y solo crecen. `ComicInfo.xml` pasa a ser una copia derivada que el escritor genera o actualiza. | ComicInfo no puede expresar lo que pide una obra de varios idiomas: una sola sinopsis y en un idioma, roles cerrados (sin autor íntegro ni asistentes), nombres solo en una escritura, géneros como texto libre y ningún tipo de obra más allá de `Manga`. Desde que `koma-js` genera `ComicInfo.xml` a partir de `koma.json`, Koma es la fuente y no hay dos verdades. Los vocabularios cerrados permiten traducir y filtrar; `tags` y `x-` cubren lo demás. |
+| D26 | (2026-11-30) **Koma también guarda el catálogo**, todo opcional: sinopsis de la obra, de la publicación y de cada capítulo (por idioma, y cada traducción puede traer las suyas); autoría con roles (`story-and-art`, `story`, `art`, `pencils`…, con el nombre en varias escrituras); categorías (`manga`, `manhwa`, `european`, `webtoon`, `4koma`…, combinables); géneros de un vocabulario común con `other`; y etiquetas libres por idioma. Los vocabularios están en `spec/data/vocabulary-0.1.json`, con etiquetas en español e inglés, y solo crecen. `ComicInfo.xml` pasa a ser una copia derivada que el escritor genera o actualiza. | ComicInfo no puede expresar lo que pide una obra de varios idiomas: una sola sinopsis y en un idioma, roles cerrados (sin autor íntegro ni asistentes), nombres solo en una escritura, géneros como texto libre y ningún tipo de obra más allá de `Manga`. Desde que `koma-js` genera `ComicInfo.xml` a partir de `koma.json`, Koma es la fuente y no hay dos verdades. Los vocabularios cerrados permiten traducir y filtrar; `tags` y `x-` cubren lo demás. |
+| D27 | (2026-11-30) **Editor `koma-studio`**: Svelte 5, Vite y TypeScript; **local primero**, sin servidor (aplicación web instalable y, más adelante, escritorio con Tauri). Usa el código de `koma-js` directamente y el validador de referencia de este repositorio (el del submódulo de `koma-js`), en vivo mientras se edita. Al abrir un cómic, un asistente lee todos los metadatos y pide confirmar o completar lo esencial. | Los cómics no salen nunca del equipo, y la misma aplicación sirve en el navegador, instalada y, después, en escritorio. Con el validador de referencia, lo que el editor da por bueno es lo que la especificación exige. |
+| D28 | (2026-12-01) **OCR con PaddleOCR** (modelos PP-OCRv5 de reconocimiento, versión ONNX oficial de PaddlePaddle) sobre ONNX Runtime Web, en el equipo del usuario. Las líneas de cada región las separa el editor, sin modelo de detección. Motor e idiomas **no van incluidos**: se ofrecen al arrancar y, si falta algo, al usar el OCR, y en Ajustes se elige qué instalar. En español, los signos de apertura (¡ ¿) se reconocen por su forma y la ortografía repone los que faltan. Para manga japonés en vertical, **manga-ocr** en la aplicación de escritorio, siempre como descarga voluntaria. | Buen equilibrio entre calidad y peso para alfabeto latino, chino, coreano y cirílico (motor de 15 MB y de 8 a 17 MB por idioma), con licencias libres. Quien no usa el OCR no descarga nada. manga-ocr es mucho mejor en manga, pero pesa demasiado para imponerlo. Descartados: Tesseract (sin datos de su calidad con rotulado de cómic, y su documentación avisa de malos resultados con letra a mano) y el SDK oficial de PaddleOCR para navegador (añade OpenCV.js: unos 24 MB más). |
+| D29 | (2026-12-01) Nombres de las entradas del ZIP ([spec §2.4](../spec/koma-0.1.md#24-rutas)): los escritores usan UTF-8 con su marca; al leer una entrada sin ella, UTF-8 si los bytes lo son y, si no, CP437. | Es lo que dice la norma ZIP y lo que hacen las herramientas. Sin una regla común, un manifiesto externo no encontraba las imágenes de un CBZ antiguo con nombres acentuados (el validador las leía como Latin-1 y `koma-js` como CP437). |
 
 ---
 
@@ -345,15 +348,17 @@ Klausus/koma  ← este repositorio: qué es un archivo Koma correcto
 Klausus/koma-js  ← librería TypeScript para aplicaciones
 ├─ lectura de CBZ en streaming, manifiesto y traducciones
 ├─ geometría, selección de traducción, desbordamiento de la tira
-└─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, PDF, carpetas de imágenes
-   y CBZ/CBR sin koma.json (cómic/manga ltr o rtl, y webtoon)
+├─ importadores: ACBF, Divina, ComicInfo.xml, Mokuro, PanelReader, EPUB, PDF,
+│  carpetas de imágenes y CBZ/CBR sin koma.json (cómic/manga ltr o rtl, y webtoon)
+└─ detección de viñetas y de bocadillos, y escritura de CBZ con ComicInfo.xml
         │
         ├────────────────────────┐
         ▼                        ▼
 Klausus/koma-studio        Klausus/koma-reader
-editor web: detección      lector web (PWA)
-de viñetas, OCR,           ├─ escritorio: Tauri
-traducciones               └─ móvil: Tauri Mobile o Capacitor
+editor (PWA): viñetas,     lector web (PWA)
+bocadillos, OCR,           ├─ escritorio: Tauri
+traducciones, validación   └─ móvil: Tauri Mobile o Capacitor
+(escritorio: Tauri)
 
 Klausus/koma-koplugin  ← plugin de KOReader en Lua, independiente
                           (se instala como carpeta koma.koplugin;
@@ -370,7 +375,12 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 - **Por qué las pruebas compartidas:** la librería TypeScript y el plugin en Lua ejecutan los mismos vectores (entrada → resultado esperado), así se comportan igual sin compartir código. Es el modelo de CommonMark y JSON Schema.
 - **Alternativa descartada por ahora:** un núcleo en Rust compilado a WASM y a nativo. Es más limpio, pero bastante más trabajo para un proyecto que empieza pequeño. Se puede reconsiderar si el rendimiento lo pide.
 - **KOReader:** plugin en Lua puro que lee `koma.json` y hace zoom al rectángulo contenedor de cada viñeta. *Pendiente de verificar:* el parser JSON nativo de KOReader y cómo encaja con su zoom de viñeta actual.
-- **Detección automática en el editor:** candidatos como Kumiko (viñetas), detectores de bocadillos y OCR de manga (al estilo de Mokuro o manga-ocr). Todo pasa por el `readingDirection` de la obra.
+- **Detección automática en el editor** (hecha, en `koma-js` y `koma-studio`):
+  - viñetas por zonas de tinta separadas por huecos, con orden de lectura por cortes X-Y según el `readingDirection`;
+  - bocadillos y cartelas por zonas claras cerradas con letras dentro, usando el tamaño de letra del rotulado para no confundirlos con el dibujo;
+  - OCR con PaddleOCR (D28).
+
+  Todo propone y el usuario corrige. manga-ocr queda para el japonés vertical en la aplicación de escritorio.
 
 ---
 
@@ -410,7 +420,8 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
 - [x] Lectura de CBZ bajo demanda (lector de ZIP propio con ZIP64, CRC32 y límites), desde bytes, `Blob`/`File`, disco o HTTP con `Range`; carga del manifiesto y las traducciones con lectura tolerante y ficheros externos.
 - [x] Geometría, selección de traducción y desbordamiento de la tira, pasando los vectores de este repositorio (submódulo fijado).
 - [x] Línea de comandos `koma info`.
-- [ ] Publicar el repositorio `Klausus/koma-js` y, más adelante, el paquete `koma-js` en npm.
+- [x] Repositorio público `Klausus/koma-js`, con CI.
+- [ ] Publicar el paquete `koma-js` en npm.
 
 ### Fase 2: importadores (en `koma-js`)
 
@@ -435,13 +446,22 @@ Hechos en `koma-js` 0.1.0, validados con `koma-validate` en sus pruebas: carpeta
 
 ### Fase 3: editor web (`koma-studio`)
 
-- [ ] Abrir un CBZ, dibujar y editar viñetas y regiones (rectángulo, elipse, polígono).
-- [ ] Detección automática de viñetas y bocadillos según la dirección de lectura; el usuario solo corrige.
-- [ ] OCR para rellenar el texto original.
-- [ ] Gestión de traducciones: varias por idioma, procedencia, edición en paralelo.
-- [ ] Índice de capítulos, tomo o capítulo, episodio o temporada, serie.
+Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-studio), con CI (D27). Todo probado en local con tomos comerciales de manga, cómic americano y webtoon.
+
+- [x] Abrir CBZ (Koma o no), carpetas de imágenes, EPUB, PDF, ACBF, Divina, y volúmenes de Mokuro o PanelReader; también un CBZ junto con sus datos externos.
+- [x] Asistente de primeros pasos: lee todos los metadatos y pide confirmar o completar la obra, el tomo o capítulo, el tipo y el sentido de lectura, el idioma de las imágenes, los capítulos y los créditos, diciendo de dónde salió cada dato.
+- [x] Dibujar y editar viñetas y regiones de texto (rectángulo, elipse, polígono), con cambio de forma y edición de vértices, orden de lectura visible, deshacer y rehacer.
+- [x] Detección automática de viñetas (por página, en todas o en toda la tira de un webtoon) y de bocadillos y cartelas, según la dirección de lectura; el usuario solo corrige.
+- [x] OCR para rellenar el texto original (D28), con corrección de los signos de apertura del español y de las palabras partidas con guion.
+- [x] Gestión de traducciones: varias por idioma, con su procedencia y escritura; el original como referencia al traducir; vista previa del rotulado.
+- [x] Vista de lectura viñeta a viñeta (también en webtoon), con la traducción elegida pintada encima.
+- [x] Exportar el CBZ completo, o solo los datos junto al CBZ original: manifiesto externo y paquetes de traducción externos para las traducciones nuevas o cambiadas.
+- [x] Validación en vivo con el validador de referencia, copia local para recuperar el trabajo, y aplicación instalable que funciona sin conexión.
+- [ ] Traducción en paralelo: original y traducción en dos columnas, recorriendo los bocadillos con el teclado.
+- [ ] Editar el índice de capítulos y la ficha en el propio editor (hoy, solo desde el asistente).
 - [ ] Modo tira vertical: ver la tira completa, y cortar o volver a cortar los tramos entre viñetas.
-- [ ] Exportar CBZ y paquetes de traducción externos.
+- [ ] Aplicación de escritorio con Tauri, con manga-ocr como descarga voluntaria.
+- [ ] *(Más adelante)* Demo pública sin servidor (GitHub Pages).
 
 ### Fase 4: lectores (`koma-reader`, `koma-koplugin`)
 
