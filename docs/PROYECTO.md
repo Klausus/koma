@@ -310,6 +310,7 @@ D1–D25 se tomaron el 2026-11-29. Las posteriores llevan su fecha.
 | D28 | (2026-12-01) **OCR con PaddleOCR** (modelos PP-OCRv5 de reconocimiento, versión ONNX oficial de PaddlePaddle) sobre ONNX Runtime Web, en el equipo del usuario. Las líneas de cada región las separa el editor, sin modelo de detección. Motor e idiomas **no van incluidos**: se ofrecen al arrancar y, si falta algo, al usar el OCR, y en Ajustes se elige qué instalar. En español, los signos de apertura (¡ ¿) se reconocen por su forma y la ortografía repone los que faltan. Para manga japonés en vertical, **manga-ocr** en la aplicación de escritorio, siempre como descarga voluntaria. | Buen equilibrio entre calidad y peso para alfabeto latino, chino, coreano y cirílico (motor de 15 MB y de 8 a 17 MB por idioma), con licencias libres. Quien no usa el OCR no descarga nada. manga-ocr es mucho mejor en manga, pero pesa demasiado para imponerlo. Descartados: Tesseract (sin datos de su calidad con rotulado de cómic, y su documentación avisa de malos resultados con letra a mano) y el SDK oficial de PaddleOCR para navegador (añade OpenCV.js: unos 24 MB más). |
 | D29 | (2026-12-01) Nombres de las entradas del ZIP ([spec §2.4](../spec/koma-0.1.md#24-rutas)): los escritores usan UTF-8 con su marca; al leer una entrada sin ella, UTF-8 si los bytes lo son y, si no, CP437. | Es lo que dice la norma ZIP y lo que hacen las herramientas. Sin una regla común, un manifiesto externo no encontraba las imágenes de un CBZ antiguo con nombres acentuados (el validador las leía como Latin-1 y `koma-js` como CP437). |
 | D30 | (2026-12-01) **Paralaje por profundidad: primera extensión oficial, `depth`** ([spec §10.1](../spec/koma-0.1.md#101-profundidad-depth)), y **recursos de las extensiones en `koma.pack`** ([spec §2.5](../spec/koma-0.1.md#25-recursos-de-las-extensiones-komapack)), un ZIP sin comprimir dentro del CBZ, o `<nombre>.koma.pack` junto a él. Cada página puede llevar un mapa de profundidad: PNG gris, blanco cerca, unos 768 px en el lado largo, normalizado en cada viñeta. El editor lo calcula en el equipo con **Depth Anything V2 Small** cuantizado a int8 (27 MB, Apache-2.0), con WebGPU si lo hay y, si no, en la CPU. Se calcula viñeta a viñeta con los polígonos del manifiesto. El modelo se instala aparte, como el OCR. El lector no usa ningún modelo: pinta con **WebGL2** la página y el mapa, y deja quietos los bordes, las calles y los textos. Se controla con el giroscopio, el puntero o en automático; el seguimiento de la cara con la cámara, al final. | Probado con Akira, Evangelion y Solo Leveling: el modelo separa bien las figuras del fondo incluso en blanco y negro. Por viñeta queda mucho mejor que con la página entera, y conocer los textos permite que no se muevan, algo que no pueden hacer las herramientas existentes. Cuesta unos 50–75 KB por página (unos 25 MB en un tomo de 350 páginas) y, en el navegador sin GPU, unos 6 s por página; por debajo de 392 px de entrada por viñeta la calidad cae a la vista. El int8 da mapas prácticamente iguales al fp32 (99 MB). WebGL2 funciona en todos los navegadores actuales; WebGPU solo aporta velocidad al calcular. Inspiración: `antfu/img-auto-parallax` (MIT) y ParaReader; no se usan como dependencias. Descartado el detector de viñetas YOLO de ParaReader: es AGPL y está entrenado con Manga109-s, de uso no comercial. `koma.pack` es una solución provisional: queda por comprobar con lectores reales. |
+| D31 | (2026-12-02) **Dónde se calcula la profundidad según el equipo** (detalle en [§11, "Cálculo de la profundidad por equipo"](#cálculo-de-la-profundidad-por-equipo)). En la web y la PWA: **GPU con WebGPU** y el modelo fp16 si la GPU admite `shader-f16`, fp32 si no; si no hay GPU útil, **CPU con varias páginas en paralelo** (un worker de un hilo por página, sin necesidad de aislamiento COOP/COEP) y el modelo int8. En la aplicación de escritorio: en Mac con Apple Silicon, el **Neural Engine con Core ML** y el modelo de Apple; en Windows, la GPU desde la webview (WebView2, el mismo código que en la web); en Linux, ONNX Runtime nativo con WebGPU (Vulkan) o la CPU, porque su webview no tiene WebGPU. Por defecto se elige solo según el equipo y si es web o escritorio; en Ajustes el usuario ve qué admite su equipo y puede cambiarlo. La NPU de Windows y Linux queda como posible mejora futura. El móvil solo lee: no calcula mapas. | Medido en un Mac con A18 Pro sobre 20 páginas de Akira (94 viñetas): CPU en el navegador con 1 hilo, 6,4 s por página; con 5 hilos, 3,1 s; WebGPU fp16, 0,61 s con la misma calidad que fp32; Neural Engine, unos 0,15 s. Varios hilos para una página escalan mal (solo hay 2 núcleos de rendimiento); varias páginas a la vez, mejor. q4f16 sale borroso e int8 en la GPU es lento: descartados. CoreML a través de ONNX Runtime rechaza el modelo de onnx-community (sus formas internas son variables), así que en Mac se usa directamente el modelo Core ML que publica Apple. La NPU de Windows y Linux exige un proveedor y un modelo preparado por fabricante (Qualcomm, Intel, AMD), que no podemos probar sin ese hardware, para poco público: la GPU ya da 10 veces la velocidad de la CPU. Un mismo camino (WebGPU) en todas partes reduce el código que no podemos probar: la CI es solo Linux y Windows no tiene. |
 
 ---
 
@@ -383,6 +384,51 @@ App nativa Android: solo si hace falta el SDK de BOOX para la tinta electrónica
   - mapas de profundidad con Depth Anything V2 Small (D30).
 
   Todo propone y el usuario corrige. manga-ocr queda para el japonés vertical en la aplicación de escritorio.
+
+### Cálculo de la profundidad por equipo
+
+Solo calcula el editor. El lector pinta el paralaje con WebGL2, sin modelo, en cualquier equipo y también en el móvil. El móvil no calcula mapas: es solo para leer.
+
+**Modelos** (Depth Anything V2 Small, Apache-2.0), instalados como el OCR y solo los que el equipo vaya a usar:
+
+| Modelo | Tamaño | Para |
+|---|---|---|
+| fp16 ONNX (onnx-community) | 50 MB | GPU con `shader-f16` |
+| fp32 ONNX (onnx-community) | 99 MB | GPU sin `shader-f16` |
+| int8 ONNX (onnx-community) | 27 MB | CPU |
+| Core ML fp16 (Apple) | 48 MB | Neural Engine del Mac, en la aplicación de escritorio |
+
+**Qué se usa en cada equipo.** Las cifras de Mac están medidas; el resto es lo esperado según lo que soporta cada plataforma, y se comprueba en cada equipo.
+
+| Equipo | Web y PWA | Aplicación de escritorio (Tauri) |
+|---|---|---|
+| Mac con Apple Silicon | GPU con WebGPU, fp16 (0,61 s por página) | Neural Engine con Core ML (unos 0,15 s); si falla, GPU en la webview |
+| Mac con Intel | GPU con WebGPU | GPU en la webview |
+| Windows con GPU (NVIDIA, AMD, Intel, también integradas) | GPU con WebGPU (Direct3D 12) | GPU en la webview (WebView2, el mismo código) |
+| Windows o Linux sin GPU útil | CPU, varias páginas a la vez, int8 | ONNX Runtime nativo en la CPU, varias páginas a la vez |
+| Linux con GPU | GPU con WebGPU si el navegador lo tiene activo para esa GPU; si no, CPU | ONNX Runtime nativo con WebGPU (Vulkan): WebKitGTK no tiene WebGPU |
+| Windows o Linux con NPU | GPU o CPU | GPU o CPU; la NPU, posible mejora futura |
+
+**Elección automática y ajustes:**
+- Se mira qué hay: un adaptador WebGPU real (no el emulado por software), si admite `shader-f16`, cuántos núcleos tiene la CPU y si se está en la web o en la aplicación de escritorio.
+- Se elige lo mejor disponible: Neural Engine (Mac, escritorio), GPU fp16, GPU fp32, CPU.
+- La primera vez se comprueba el resultado. Si la GPU da valores anómalos o va más lenta que la CPU (por ejemplo, GPU antiguas con fp16 lento), se pasa a la CPU y se recuerda.
+- En Ajustes se ve qué admite el equipo y se puede elegir otra vía, el modelo y cuántas páginas calcular a la vez en la CPU.
+
+**Medidas** (Mac con A18 Pro, 8 GB, 20 páginas de Akira con 94 viñetas):
+
+| Cómo | s por página |
+|---|---|
+| Navegador, CPU, 1 hilo, int8 | 6,4 |
+| Navegador, CPU, 5 hilos para una página, int8 | 3,1 |
+| Navegador, GPU con WebGPU, fp32 | 0,78 |
+| Navegador, GPU con WebGPU, fp16 | 0,61 |
+| Nativo, CPU, 1 hilo, int8 | 2,1 |
+| Nativo, CPU, 5 páginas a la vez, int8 | 0,96 |
+| Nativo, GPU con WebGPU, fp16 | 0,73 |
+| Nativo, Core ML, Neural Engine (modelo de Apple) | unos 0,15 (34 ms por viñeta) |
+
+Calidad frente a fp32 en la CPU (diferencia media en niveles de gris, dentro de las viñetas): fp16 en la GPU, 1; int8, 10 (algo más suave); Core ML, 17 (distinto, no peor: estira cada viñeta a su entrada fija de 518×392); q4f16, 19 (borroso, descartado).
 
 ---
 
@@ -463,8 +509,9 @@ Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-stu
 - [ ] Editar el índice de capítulos y la ficha en el propio editor (hoy, solo desde el asistente).
 - [ ] Modo tira vertical: ver la tira completa, y cortar o volver a cortar los tramos entre viñetas.
 - [x] Profundidad (D30): calcular los mapas por página o para todo el cómic, en segundo plano; verlos sobre la página; aviso si las viñetas o los textos cambian después; guardarlos en `koma.pack` (o `.koma.pack` junto al CBZ); paralaje en la vista de lectura con ratón, dedo, giroscopio o automático.
-- [ ] Profundidad con WebGPU: hoy se calcula en la CPU (unos 6 s por página). Hará falta el motor WebGPU de ONNX Runtime (unos 29 MB más) y comprobar la memoria en Safari.
-- [ ] Aplicación de escritorio con Tauri, con manga-ocr como descarga voluntaria.
+- [ ] Profundidad en la GPU (WebGPU, fp16 o fp32) y en la CPU con varias páginas a la vez, con elección automática según el equipo y ajustes para cambiarla (D31). Comprobar la memoria en Safari.
+- [ ] Aplicación de escritorio con Tauri, con manga-ocr como descarga voluntaria, y profundidad con el Neural Engine en Mac (Core ML), con WebGPU en la webview en Windows y con ONNX Runtime nativo en Linux (D31).
+- [ ] *(Posible mejora futura)* Profundidad con la NPU en Windows y Linux (Qualcomm, Intel, AMD), con Windows ML u OpenVINO (D31).
 - [ ] *(Más adelante)* Demo pública sin servidor (GitHub Pages).
 
 ### Fase 4: lectores (`koma-reader`, `koma-koplugin`)
