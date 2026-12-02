@@ -512,7 +512,7 @@ Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-stu
 - [x] Profundidad (D30): calcular los mapas por página o para todo el cómic, en segundo plano; verlos sobre la página; aviso si las viñetas o los textos cambian después; guardarlos en `koma.pack` (o `.koma.pack` junto al CBZ); paralaje en la vista de lectura con ratón, dedo, giroscopio o automático.
 - [x] Profundidad en la GPU (WebGPU, fp16 o fp32) y en la CPU con varias páginas a la vez, con elección automática según el equipo, paso a la CPU si la GPU falla o va lenta, y ajustes para cambiarla (D31). En un Mac con A18 Pro: 6 páginas en 5,7 s con la GPU y 19,6 s con la CPU.
 - [ ] Probar la profundidad en Safari (memoria con WebGPU), en Firefox y en equipos Windows y Linux con y sin GPU.
-- [ ] OCR en workers, con varias páginas a la vez (D32).
+- [x] OCR en workers, con varias páginas a la vez (D32): 6 páginas de Akira, de 7,3 s a 4,2 s, y el editor no se bloquea mientras lee.
 - [ ] Aplicación de escritorio con Tauri, con manga-ocr como descarga voluntaria, y profundidad con el Neural Engine en Mac (Core ML), con WebGPU en la webview en Windows y con ONNX Runtime nativo en Linux (D31).
 - [ ] *(Posible mejora futura)* Profundidad con la NPU en Windows y Linux (Qualcomm, Intel, AMD), con Windows ML u OpenVINO (D31).
 - [ ] *(Más adelante)* Demo pública sin servidor (GitHub Pages).
