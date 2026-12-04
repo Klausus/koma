@@ -349,6 +349,7 @@ La transcripción se puntúa contra una referencia: los textos en que coinciden 
 | Opus 5.5 (Claude Code) | alto | 100 % | — | 64 s | 0,43 $ (API) |
 | gpt-6.2-sol (Codex) | medio | 100 % | — | 57 s | ~4 % del cupo semanal de ChatGPT Plus por las 25 |
 | Opus 5.5 (Claude Code) | medio | 99,6 % | 0 / 1 | 54 s | 0,35 $ (API) |
+| Sonnet 5.5 (Claude Code), instrucciones nuevas | medio | 97,9 % | 4 / 1 | 45 s | 0,19 $ (API); ~5 % del bloque de 5 h de Max 5x, sin mover el semanal |
 | Sonnet 5.5 (Claude Code) | alto | 96,2 % | 8 / 1 | 60 s | 0,24 $ (API) |
 | Sonnet 5.5 (Claude Code) | medio | 95,4 % | 10 / 1 | 37 s | 0,15 $ (API) |
 | Gemini 4 Hydrogen (Antigravity) | medio | 91,6 % | 14 / 6 | 53 s | ~92 % del cupo semanal gratuito por las 25 |
@@ -359,7 +360,7 @@ La transcripción se puntúa contra una referencia: los textos en que coinciden 
 - Las viñetas quedan casi iguales con todos (170–174). Opus alto y Sonnet alto separan los bocadillos pegados; los demás los dejan unidos.
 - Gemini en páginas normales va como Sonnet alto (97 %), pero en la tira larga de Torre de Dios se salta textos pequeños. En Akira se cortó con un error 400 de Google.
 - Revisión dirigida: Sonnet con esfuerzo alto, al señalarle 22 regiones (11 con error y 11 bien), corrigió 10 errores y estropeó 1 texto bueno.
-- Medido antes de afinar las instrucciones del MCP para la fidelidad (D38).
+- Todo, salvo la fila «instrucciones nuevas», se midió antes de afinar las instrucciones del MCP para la fidelidad (D38). Con ellas, Sonnet medio pasa de 17 a 9 errores en las 25 páginas (de 94,0 a 96,3 %, Akira incluida), separa los bocadillos pegados (354 regiones, como Opus alto) y tarda y cuesta algo más (de 37 a 45 s y de 0,15 a 0,19 $ por página). Lo que le queda son sobre todo onomatopeyas y textos cortos («SNF» por «SNIF», «AH» por «AH...») y alguna palabra que falta.
 
 ---
 
