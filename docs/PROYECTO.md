@@ -555,6 +555,7 @@ Hechos en `koma-js` 0.1.0, validados con `koma-validate` en sus pruebas: carpeta
 - [x] MCP medido con Claude Code, Codex y Antigravity: acierto y coste por página (D38, §10).
 - [x] Volver a cortar la tira fuera del editor: `koma recut` y, en el MCP, `ver_tira` y `cortar_tira` (D39).
 - [x] Detección de texto con un modelo (PP-OCRv5 det) en koma-js, koma ocr, el MCP y koma-studio, en la GPU o la CPU según lo que vaya más deprisa en cada equipo (D40).
+- [x] MCP: `preparar_paginas`, lo automático en todo el cómic de una vez (viñetas, textos, OCR y profundidad), por tandas de tiempo máximo y con la estimación de lo que tardaría, como la pantalla «Preparar las páginas» del editor. En Akira (5 páginas, las cuatro tareas): unos 13 s en dos llamadas, estimados 14 s.
 - [ ] MCP: Gemini en Torre de Dios cuando se renueve el cupo.
 - [ ] *(Futuro, opcional)* MCP en remoto para ChatGPT (escritorio o web): pide un conector publicado en internet, no un servidor local como Codex, que ya lo cubre con la misma cuenta.
 - [ ] *(Deuda técnica, a revisar)* Detección: 2 de las 326 regiones de las 25 páginas de muestra siguen juntando dos bocadillos (Marvel p2, Evangelion p5): casi se solapan sobre dibujo de color, sin trazo continuo entre los textos ni hueco ancho; las reglas más agresivas que se probaron partían bocadillos buenos, sobre todo en Torre de Dios (D40, §10).
