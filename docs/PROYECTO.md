@@ -598,10 +598,11 @@ Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-stu
 ### Fase 4: lectores (`koma-reader`, `koma-koplugin`)
 
 - [x] Lector web (PWA) dentro de koma-studio (D41): al cargar pregunta si leer o preparar; niveles 1 y 2 (viñeta a viñeta o por páginas, con la traducción que se elija), paralaje `depth` (D30) con giroscopio, puntero o automático, y lecturas recientes que siguen por donde se iba. Probado en Chrome, Safari y Firefox en un Mac (2026-12-08).
-- [ ] Lector web: traducción automática opcional al leer (hoy solo muestra las traducciones que trae el cómic).
+- [x] Lector web: traducción automática al leer, desde la transcripción del cómic, con el motor de Ajustes o, si no hay ninguno, el traductor del navegador o Firefox Translations; se guarda en el navegador. «Leídos hace poco» se reabre con un clic en Chrome y Edge (acceso al archivo guardado); en Firefox y Safari se elige otra vez el archivo. Probado en Chrome, Safari y Firefox en un Mac (2026-12-08); el traductor integrado de Chrome, a mano (2026-12-09): bajo control de un programa de pruebas no descarga su modelo.
 - [ ] Escritorio (Tauri) y móvil (Tauri Mobile o Capacitor).
 - [ ] Plugin de KOReader: nivel 1, y nivel 2 si es viable.
-- [ ] Modo E Ink: sin animaciones, refresco controlado.
+- [x] Modo E Ink en el lector web: blanco y negro, sin animaciones ni paralaje, y limpieza de la pantalla cada 1, 5 o 10 pasos; se activa solo con `update: slow`.
+- [ ] Modo E Ink en el plugin de KOReader (refresco controlado con el de KOReader).
 
 ### Fase 5: publicación
 
@@ -613,7 +614,7 @@ Repositorio público [`Klausus/koma-studio`](https://github.com/Klausus/koma-stu
 
 `depth` (D30) ya está en la especificación. Las demás, por este orden (detalle en [§13, "Extensiones futuras"](#13-extensiones-futuras)): `variants` → `overlays` → `notes` → `motion` → `audio` → `branching` → `rich-text`.
 
-- [ ] Paralaje con seguimiento de la cara por la cámara (`depth`, D30), opcional y al final.
+- [x] Paralaje con seguimiento de la cara por la cámara (`depth`, D30), opcional: en el lector de koma-studio, «Profundidad: cámara». UltraFace RFB-320 (ONNX Model Zoo, Apache-2.0, 1,3 MB) en un worker con ONNX Runtime en la CPU, unas 20 veces por segundo (13–19 ms por fotograma en un Mac con A18 Pro); la imagen no sale del equipo. Probado en Chrome con una cámara simulada (la postura sigue a la cara) y a mano con una cara real, y en Firefox y Safari (instalar, encender, avisar si no hay nadie, apagar al cambiar de modo) (2026-12-09).
 
 ---
 
